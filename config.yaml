@@ -1,0 +1,99 @@
+# ===== Configuração geral =====
+paths:
+  data_dir: data
+  prompts_dir: prompts
+  secrets_dir: secrets
+  profiles_dir: data/profiles      # perfis dedicados do Chrome (logins persistentes)
+ 
+browser:
+  # chrome_path: /usr/bin/google-chrome-stable   # deixe comentado para detecção automática
+  chrome_args: []                  # ex.: ["--lang=pt-BR"]
+  default_timeout_ms: 30000
+  delays: {min: 0.6, max: 1.8}     # pausas aleatórias entre ações (comportamento menos robótico)
+  poll_seconds: 1.5
+  login_check_seconds: 15
+  web_limit_default_wait_minutes: 60   # espera quando o site avisa limite sem informar o horário
+ 
+# Cada serviço usa um Chrome próprio (perfil + porta CDP). Os SELETORES são palpites: as interfaces mudam.
+# Rode `python -m examflow doctor --web` e ajuste aqui se algo mostrar 0.
+services:
+  claude:
+    start_url: https://claude.ai/new
+    cdp_port: 9222
+    profile: claude
+    selectors:
+      logged_in: ['div[contenteditable="true"]']
+      input: ['div[contenteditable="true"].ProseMirror', 'div[contenteditable="true"]']
+      send: ['button[aria-label*="Send" i]', 'button[aria-label*="Enviar" i]']
+      stop: ['button[aria-label*="Stop" i]', 'button[aria-label*="Parar" i]']
+      assistant: ['div.font-claude-response', '[data-is-streaming]']
+    send_key: Enter
+    fill_mode: insert
+    response_timeout: 900
+    start_timeout: 90
+    stable_seconds: 6
+  chatgpt:
+    start_url: https://chatgpt.com/
+    cdp_port: 9223
+    profile: chatgpt
+    selectors:
+      logged_out: ['[data-testid="login-button"]', '[data-testid="signup-button"]', 'a[href*="/auth/login"]']
+      logged_in: ['#prompt-textarea', 'div.ProseMirror[contenteditable="true"]', 'textarea[name="prompt-textarea"]']
+      input: ['#prompt-textarea', 'div.ProseMirror[contenteditable="true"]']
+      send: ['button[data-testid="send-button"]', 'button[aria-label*="Send" i]', 'button[aria-label*="Enviar" i]']
+      stop: ['button[data-testid="stop-button"]', 'button[aria-label*="Stop" i]', 'button[aria-label*="Parar" i]']
+      assistant: ['div[data-message-author-role="assistant"]']
+    send_key: Enter
+    fill_mode: insert
+    response_timeout: 600
+    start_timeout: 90
+    stable_seconds: 5
+  gemini:
+    start_url: https://gemini.google.com/app
+    cdp_port: 9224
+    profile: gemini
+    selectors:
+      logged_in: ['rich-textarea div[contenteditable="true"]', 'div.ql-editor']
+      input: ['rich-textarea div[contenteditable="true"]', 'div.ql-editor[contenteditable="true"]']
+      send: ['button[aria-label*="Send" i]', 'button[aria-label*="Enviar" i]']
+      stop: ['button[aria-label*="Stop" i]', 'button[aria-label*="Parar" i]']
+      assistant: ['message-content', 'div.model-response-text']
+    send_key: Enter
+    fill_mode: insert
+    response_timeout: 600
+    start_timeout: 90
+    stable_seconds: 5
+ 
+# ===== Gemini API (uso mínimo: reparo de JSON e ajuste para o Forms) =====
+# CONFIRME os nomes e limites no Google AI Studio (mudam com frequência). rpm/rpd são o SEU teto de segurança.
+gemini:
+  max_input_chars: 30000
+  tiers:
+    simple:
+      - {model: gemini-2.5-flash-lite, rpm: 10, rpd: 900}
+      - {model: gemini-2.5-flash, rpm: 8, rpd: 200}
+ 
+# ===== Fluxo =====
+flow:
+  max_attempts: 4                    # versões por questão antes de escalar
+  max_format_retries: 2              # pedidos de reformatação de JSON ao ChatGPT por tentativa
+  auto_retries: 1                    # tentativas automáticas antes de abrir incidente (seletor/timeout)
+  auto_retry_wait_seconds: 20
+  resend_full_prompt_on_feedback: true
+  on_exceed: defer                   # defer = marca NEEDS_REVIEW e segue; human = para e pergunta
+  plan_max_continuations: 0          # 0 = se o plano vier cortado, você continua à mão na conversa aberta (poupa cota)
+  max_consecutive_incidents: 3       # disjuntor: encerra se vários incidentes seguidos
+ 
+# ===== Google Forms =====
+forms:
+  template_id: ""                    # ID do formulário-modelo a clonar (recomendado)
+  folder_id: ""                      # pasta do Drive para a cópia (opcional)
+  name_pattern: "{nome}"
+  required: true
+  points: {multipla_escolha: 2, selecao_multipla: 2, relacionar_colunas: 1, ordenar_elementos: 0, verdadeiro_falso: 1}
+ 
+# ===== Intervenção humana =====
+human:
+  interactive: true                  # pergunta no terminal quando houver TTY
+  renotify_minutes: 30
+  # notify_command: "notify-send 'examflow' '{message}'"

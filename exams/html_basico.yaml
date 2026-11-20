@@ -1,0 +1,10 @@
+nome: "Prova HTML Básico"
+materia: "HTML"
+nivel: "Básico"
+slug: html-basico
+observacoes:
+  lista_secoes: "Estrutura de documento; Texto e links; Listas e tabelas; Formulários"
+  conteudos_obrigatorios: "Tags semânticas, atributos href/src/alt, listas, tabelas, formulários"
+  conteudos_x: "Nenhum"
+  enfase: "Maior ênfase em estrutura de documento e formulários"
+  outras: "Sem questões sobre CSS ou JavaScript"
