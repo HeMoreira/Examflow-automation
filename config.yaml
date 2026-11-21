@@ -6,10 +6,10 @@ paths:
   profiles_dir: data/profiles      # perfis dedicados do Chrome (logins persistentes)
  
 browser:
-  # chrome_path: /usr/bin/google-chrome-stable   # deixe comentado para detecção automática
+  # chrome_path: /usr/bin/google-chrome-stable # deixe comentado para detecção automática
   chrome_args: []                  # ex.: ["--lang=pt-BR"]
   default_timeout_ms: 30000
-  delays: {min: 0.6, max: 1.8}     # pausas aleatórias entre ações (comportamento menos robótico)
+  delays: {min: 1.8, max: 2.6}     # pausas aleatórias entre ações (comportamento menos robótico)
   poll_seconds: 1.5
   login_check_seconds: 15
   web_limit_default_wait_minutes: 60   # espera quando o site avisa limite sem informar o horário
@@ -31,18 +31,18 @@ services:
     fill_mode: insert
     response_timeout: 900
     start_timeout: 90
-    stable_seconds: 6
+    stable_seconds: 10
   chatgpt:
     start_url: https://chatgpt.com/
     cdp_port: 9223
     profile: chatgpt
     selectors:
       logged_out: ['[data-testid="login-button"]', '[data-testid="signup-button"]', 'a[href*="/auth/login"]']
-      logged_in: ['#prompt-textarea', 'div.ProseMirror[contenteditable="true"]', 'textarea[name="prompt-textarea"]']
+      logged_in: ['#prompt-textarea', 'div.ProseMirror[contenteditable="true"]']
       input: ['#prompt-textarea', 'div.ProseMirror[contenteditable="true"]']
       send: ['button[data-testid="send-button"]', 'button[aria-label*="Send" i]', 'button[aria-label*="Enviar" i]']
       stop: ['button[data-testid="stop-button"]', 'button[aria-label*="Stop" i]', 'button[aria-label*="Parar" i]']
-      assistant: ['div[data-message-author-role="assistant"]']
+      assistant: ['[data-response-body]', '[data-content-search-unit-key$=":assistant"]', 'div[data-message-author-role="assistant"]']
     send_key: Enter
     fill_mode: insert
     response_timeout: 600
@@ -53,10 +53,10 @@ services:
     cdp_port: 9224
     profile: gemini
     selectors:
-      logged_in: ['rich-textarea div[contenteditable="true"]', 'div.ql-editor']
-      input: ['rich-textarea div[contenteditable="true"]', 'div.ql-editor[contenteditable="true"]']
-      send: ['button[aria-label*="Send" i]', 'button[aria-label*="Enviar" i]']
-      stop: ['button[aria-label*="Stop" i]', 'button[aria-label*="Parar" i]']
+      logged_in: ['rich-textarea div.ql-editor[contenteditable="true"]']
+      input: ['rich-textarea div.ql-editor[contenteditable="true"]']
+      send: ['button[aria-label*="Enviar" i]', 'button[aria-label*="Send" i]', 'button.send-button']
+      stop: ['button[aria-label*="Parar" i]', 'button[aria-label*="Stop" i]']
       assistant: ['message-content', 'div.model-response-text']
     send_key: Enter
     fill_mode: insert
@@ -86,10 +86,10 @@ flow:
  
 # ===== Google Forms =====
 forms:
-  template_id: ""                    # ID do formulário-modelo a clonar (recomendado)
-  folder_id: ""                      # pasta do Drive para a cópia (opcional)
-  name_pattern: "{nome}"
-  required: true
+  template_id: "1K-c-Trc_h5wwfnCj289G_TLLl9YQpHnDssf3IU7lzzs"         # ID do formulário-modelo a clonar (recomendado)
+  folder_id: "1rDquYVum_h8HaHPJeDXAjuWnHdDILIdT"                      # pasta do Drive para a cópia (opcional)
+  name_pattern: "{nome} - Revisão Completa"
+  required: false
   points: {multipla_escolha: 2, selecao_multipla: 2, relacionar_colunas: 1, ordenar_elementos: 0, verdadeiro_falso: 1}
  
 # ===== Intervenção humana =====

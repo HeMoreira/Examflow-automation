@@ -317,11 +317,12 @@ def cmd_doctor(args) -> int:
         try:
             for s in SERVICES:
                 try:
-                    res = pool.check_selectors(s)
+                    res = pool.check_selectors(s, live=getattr(args, "live", False))
                     for k, v in res.items():
-                        good = (v == "ok") or (isinstance(v, int) and (v > 0 or k in ("stop", "assistant")))
-                        line(good, f"{s}.{k}: {v}", f"ajuste services.{s}.selectors.{k} em config.yaml" if k != "login" else
-                             f"python -m examflow login {s}")
+                        good = v.startswith(("ok", "pulado", "aviso"))
+                        line(good, f"{s}.{k}: {v}",
+                             f"ajuste services.{s}.selectors.{k} em config.yaml" if k not in ("login", "extração")
+                             else (f"python -m examflow login {s}" if k == "login" else "ajuste selectors.assistant"))
                 except Exception as e:  # noqa: BLE001
                     line(False, f"{s}: {e}")
         finally:
@@ -371,6 +372,7 @@ def main(argv: list[str] | None = None) -> int:
     add("models", cmd_models, "lista modelos disponíveis na API Gemini")
     p = add("doctor", cmd_doctor, "diagnostica o ambiente")
     p.add_argument("--web", action="store_true", help="também testa os seletores nas páginas")
+    p.add_argument("--live", action="store_true", help="envia um prompt curto a cada serviço para validar stop/assistant/extração (gasta 1 mensagem por serviço)")
  
     args = ap.parse_args(argv)
     return int(args.fn(args) or 0)

@@ -334,15 +334,27 @@ class ChatPool:
             return 0
  
     def _fill(self, page, service: str, sc: dict, prompt: str) -> None:
-        sel = self._sel(sc, "input")
-        try:
-            loc = page.locator(sel).last
-            loc.wait_for(state="visible", timeout=20000)
-            loc.click()
-        except Exception as e:  # noqa: BLE001
+        sels = self._sels(sc, "input")
+        sel = ", ".join(sels)
+        loc, end = None, time.time() + 20
+        while loc is None and time.time() < end:
+            for s in sels:
+                try:
+                    cand = page.locator(s)
+                    for i in range(min(cand.count(), 8)):
+                        if cand.nth(i).is_visible():
+                            loc = cand.nth(i)
+                            break
+                except Exception:  # noqa: BLE001
+                    pass
+                if loc is not None:
+                    break
+            if loc is None:
+                self.sleep(0.5)
+        if loc is None:
             raise SelectorFailed(f"campo de texto não encontrado em {service} (seletor: {sel})", service,
-                                 self._shot(page, service)) from e
- 
+                                 self._shot(page, service))
+        loc.click()
         def current() -> str:
             try:
                 return loc.evaluate("e => (e.value !== undefined && e.value !== null ? e.value : e.innerText) || ''")
@@ -415,11 +427,21 @@ class ChatPool:
     def _extract(self, page, sc: dict) -> str:
         last = page.locator(self._sel(sc, "assistant")).last
         try:
-            blocks = last.locator("pre")
-            n = blocks.count()
+            blk = last.locator("[data-chatgpt-copy-code]")
+            n = blk.count()
             if n:
-                texts = [blocks.nth(i).inner_text() for i in range(n)]
-                return "\n\n".join(f"```\n{t}\n```" for t in texts if t.strip())
+                texts = [blk.nth(i).get_attribute("data-chatgpt-copy-code") or "" for i in range(n)]
+                texts = [t for t in texts if t.strip()]
+                if texts:
+                    return "\n\n".join(f"```\n{t}\n```" for t in texts)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            blocks = last.locator("pre code")
+            texts = [blocks.nth(i).inner_text() for i in range(blocks.count())]
+            texts = [t for t in texts if t.strip()]
+            if texts:
+                return "\n\n".join(f"```\n{t}\n```" for t in texts)
         except Exception:  # noqa: BLE001
             pass
         return last.inner_text()
@@ -433,7 +455,7 @@ class ChatPool:
         last_txt, last_change, started = "", time.time(), False
         while True:
             el = time.time() - t0
-            if self._count(page, sc) > n0:
+            if self._count(page, sc) > n0 or self._streaming(page, sc):
                 started = True
             if started:
                 txt = self._last_text(page, sc)
@@ -469,23 +491,79 @@ class ChatPool:
         return text, page.url
  
     # ---------- diagnóstico ----------
-    def check_selectors(self, service: str) -> dict[str, int | str]:
+    def check_selectors(self, service: str, live: bool = False) -> dict[str, str]:
         sc = self._sc(service)
         page = self._page(service, "doctor", None)
-        out: dict[str, int | str] = {}
+        out: dict[str, str] = {}
+        skip = "pulado (use --live)"
         try:
-            self.ensure_logged(service, page)
-            out["login"] = "ok"
-        except (LoginRequired, CaptchaDetected) as e:
-            out["login"] = f"FALHOU: {e}"
-        for name in ("input", "send", "stop", "assistant"):
-            sel = self._sel(sc, name)
             try:
-                out[name] = page.locator(sel).count() if sel else -1
+                self.ensure_logged(service, page)
+                out["login"] = "ok"
+            except (LoginRequired, CaptchaDetected) as e:
+                out["login"] = f"FALHOU: {e}"
+                return out
+
+            if not self._any_visible(page, self._sels(sc, "input")):
+                out["input"] = "FALHOU: nenhum seletor de input visível"
+                return out
+            prompt = ("Escreva um parágrafo de cerca de 80 palavras explicando o que é o Git."
+                      if live else "ping")
+            try:
+                self._fill(page, service, sc, prompt)
+                out["input"] = "ok"
+            except SelectorFailed as e:
+                out["input"] = f"FALHOU ao digitar: {e}"
+                return out
+
+            # send: só aparece/habilita com texto no campo
+            send_ok, end = False, time.time() + 10
+            while not send_ok and time.time() < end:
+                for sel in self._sels(sc, "send"):
+                    try:
+                        b = page.locator(sel).first
+                        if b.count() and b.is_visible() and b.is_enabled():
+                            send_ok = True
+                            break
+                    except Exception:  # noqa: BLE001
+                        pass
+                if not send_ok:
+                    self.sleep(0.5)
+            out["send"] = "ok" if send_ok else "FALHOU: botão de enviar não ficou visível/habilitado com texto no campo"
+
+            if not live:
+                page.keyboard.press("Control+A")
+                page.keyboard.press("Delete")
+                out["stop"] = out["assistant"] = out["extração"] = skip
+                return out
+
+            n0 = self._count(page, sc)
+            self._send(page, service, sc)
+            stop_seen, t0 = False, time.time()
+            started = False
+            while time.time() - t0 < float(sc.get("start_timeout", 90)):
+                if self._streaming(page, sc):
+                    stop_seen = True
+                if self._count(page, sc) > n0:
+                    started = True
+                    break
+                self.sleep(0.2)
+            if not started:
+                out["assistant"] = "FALHOU: nenhuma resposta nova detectada (seletor 'assistant')"
+                out["stop"] = out["extração"] = "não avaliado"
+                return out
+            out["assistant"] = "ok"
+            try:
+                text = self._wait(page, service, sc, n0)
+                stop_seen = stop_seen or False
+                out["extração"] = (f"ok ({len(text)} caracteres)" if text.strip()
+                                   else "FALHOU: texto extraído vazio")
             except Exception as e:  # noqa: BLE001
-                out[name] = f"erro: {e}"
-        self.close(service, "doctor")
-        return out
+                out["extração"] = f"FALHOU: {e}"
+            out["stop"] = "ok" if stop_seen else "aviso: botão de parar não foi observado durante a geração"
+            return out
+        finally:
+            self.close(service, "doctor")
  
  
 def dump_selectors(cfg) -> str:
