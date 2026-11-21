@@ -46,6 +46,6 @@ def test_build_each_type():
             assert len(items) == 2
         if t == "ordenar_elementos":
             assert items[0]["title"].startswith("**IGNORE ESSA QUESTÃO:**")
-            assert items[0]["questionItem"]["question"]["grading"]["pointValue"] == 0
+            assert "grading" not in items[0]["questionItem"]["question"]
         if t == "relacionar_colunas":
             assert has_grid_grading(items) and not has_grid_grading(strip_grid_grading(items))

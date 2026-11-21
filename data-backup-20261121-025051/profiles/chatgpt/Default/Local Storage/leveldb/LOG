@@ -1,0 +1,6 @@
+2026/11/21-02:47:52.932 5 Reusing MANIFEST /home/henrique/Documentos/Outros Projetos/Projeto automação Langgraph/examflow/exam-automation/data/profiles/chatgpt/Default/Local Storage/leveldb/MANIFEST-000001
+2026/11/21-02:47:52.933 5 Recovering log #33
+2026/11/21-02:47:52.933 5 Reusing old log /home/henrique/Documentos/Outros Projetos/Projeto automação Langgraph/examflow/exam-automation/data/profiles/chatgpt/Default/Local Storage/leveldb/000033.log 
+2026/11/21-02:48:52.937 9 Level-0 table #37: started
+2026/11/21-02:48:52.940 9 Level-0 table #37: 23473 bytes OK
+2026/11/21-02:48:52.944 9 Delete type=0 #33

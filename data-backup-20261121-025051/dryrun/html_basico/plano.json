@@ -1,0 +1,61 @@
+{
+  "competencia": "Usar HTML com autonomia para estruturar páginas simples e ampliar o conhecimento com a documentação.",
+  "obs_redacao": "Não repetir 'no HTML' nos enunciados.",
+  "complete": true,
+  "sections": [
+    {
+      "title": "Estrutura do documento",
+      "questions": [
+        {
+          "plan_id": "s01q01",
+          "tipo": "multipla_escolha",
+          "tema": "Finalidade do DOCTYPE",
+          "observacoes": "M; aplicada",
+          "especificacoes": "dois pontos de divergência"
+        },
+        {
+          "plan_id": "s01q02",
+          "tipo": "ordenar_elementos",
+          "tema": "Estrutura básica do documento",
+          "observacoes": "M",
+          "especificacoes": "doctype, html, head, body"
+        },
+        {
+          "plan_id": "s01q03",
+          "tipo": "verdadeiro_falso",
+          "tema": "Atributo alt",
+          "observacoes": "M",
+          "especificacoes": "dupla V/F"
+        }
+      ]
+    },
+    {
+      "title": "Texto, links e imagens",
+      "questions": [
+        {
+          "plan_id": "s02q01",
+          "tipo": "selecao_multipla",
+          "tema": "Tag title",
+          "observacoes": "R",
+          "especificacoes": "4 afirmações"
+        },
+        {
+          "plan_id": "s02q02",
+          "tipo": "relacionar_colunas",
+          "tema": "Tags comuns de conteúdo",
+          "observacoes": "R",
+          "especificacoes": "4 pares"
+        },
+        {
+          "plan_id": "s02q03",
+          "tipo": "multipla_escolha",
+          "tema": "DOCTYPE (outro ângulo)",
+          "observacoes": "M",
+          "especificacoes": "variação"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}

@@ -1,0 +1,6 @@
+2026/11/21-02:25:45.657 5 Reusing MANIFEST /home/henrique/Documentos/Outros Projetos/Projeto automação Langgraph/examflow/exam-automation/data/profiles/claude/Default/Local Storage/leveldb/MANIFEST-000001
+2026/11/21-02:25:45.658 5 Recovering log #25
+2026/11/21-02:25:45.659 5 Reusing old log /home/henrique/Documentos/Outros Projetos/Projeto automação Langgraph/examflow/exam-automation/data/profiles/claude/Default/Local Storage/leveldb/000025.log 
+2026/11/21-02:26:45.664 5 Level-0 table #29: started
+2026/11/21-02:26:45.670 5 Level-0 table #29: 34827 bytes OK
+2026/11/21-02:26:45.673 5 Delete type=0 #25

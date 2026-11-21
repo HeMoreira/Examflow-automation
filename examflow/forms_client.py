@@ -111,10 +111,16 @@ class FormsBase:
         try:
             replies = self._send(form_id, payload, idx)
         except FormsRejected as e:
-            if has_grid_grading(items):
+            # Só repetir sem grading quando a rejeição aponta explicitamente para grading de grade.
+            # Outros erros da API não devem ser mascarados por uma segunda tentativa.
+            message = str(e)
+            grid_grading_error = has_grid_grading(items) and bool(
+                re.search(r"grading|pontua(?:ção|r)|gabarito|correct.?answer", message, re.I)
+            )
+            if grid_grading_error:
                 warnings.append(
                     "A Forms API recusou a pontuação da grade (%s). A questão foi criada SEM gabarito/pontos: "
-                    "marque o gabarito manualmente (1 ponto por linha)." % str(e)[:160])
+                    "marque o gabarito manualmente (1 ponto por linha)." % message[:160])
                 replies = self._send(form_id, strip_grid_grading(items), idx)
             else:
                 raise

@@ -1,0 +1,298 @@
+{
+  "competencia": "Em nível Básico, usar bem Git e GitHub significa conseguir versionar um projeto pequeno sozinho e colaborar de forma simples: criar e clonar repositórios, registrar alterações com commits claros, trabalhar com branches, mesclar, enviar e baixar mudanças do GitHub e resolver conflitos simples. O aluno deve compreender o modelo mental (diretório de trabalho, área de preparação, repositório local e remoto) e dominar os comandos do dia a dia sem consulta. Também deve reconhecer recursos complementares (stash, tags, rebase, issues) e saber consultar a documentação ou uma IA para aprofundar. Fluxos avançados, reescrita de histórico e administração de repositórios ficam fora.",
+  "obs_redacao": "Evitar enunciados que mencionem o nome do comando na própria descrição em questões de relacionar. Nas duplas V/F, escrever as duas variantes juntas, mudando apenas o detalhe conceitual indicado. Usar exemplos variados de arquivos e projetos pequenos (sites, scripts, anotações), sem se prender a um único contexto. Usar comandos modernos (git switch, git restore) citando checkout apenas quando útil.",
+  "complete": true,
+  "sections": [
+    {
+      "title": "Fundamentos do Git e Configuração Inicial",
+      "questions": [
+        {
+          "plan_id": "s01q01",
+          "tipo": "multipla_escolha",
+          "tema": "Diferença entre Git e GitHub",
+          "observacoes": "Git × GitHub (M). Objetivo: separar ferramenta de versionamento de plataforma de hospedagem. Ângulo: comparação de conceitos confundidos. Profundidade intermediaria. Existe por ser a confusão mais frequente e pouco exercitada na prática.",
+          "especificacoes": "Conceito: Git é o sistema de controle de versão que roda localmente; GitHub é um serviço online que hospeda repositórios Git e oferece recursos de colaboração. Dois pontos de divergência: (1) onde cada um atua/roda (erro plausível: dizer que Git depende do GitHub para funcionar); (2) o que cada um oferece (erro plausível: atribuir recursos como pull request e issues ao Git). Alternativas combinam correto/incorreto em cada ponto."
+        },
+        {
+          "plan_id": "s01q02",
+          "tipo": "verdadeiro_falso",
+          "tema": "Natureza distribuída do Git e trabalho offline",
+          "observacoes": "Versionamento distribuído (M). Objetivo: compreender que o clone contém o histórico completo e que commits não exigem internet. Ângulo: consequência/comportamento. Profundidade intermediaria. Existe porque sustenta a lógica de push/pull.",
+          "especificacoes": "Dupla V/F. Conceito oposto: commits dependem de conexão com o servidor remoto × commits são locais e o histórico completo está no clone. Detalhe diferenciador: a variante falsa afirma que é preciso estar conectado ao GitHub para registrar um commit ou consultar o histórico antigo. Falsa plausível porque iniciantes associam Git ao GitHub e a sistemas centralizados."
+        },
+        {
+          "plan_id": "s01q03",
+          "tipo": "relacionar_colunas",
+          "tema": "Áreas e estados dos arquivos no Git",
+          "observacoes": "Três áreas e estados de arquivo (M). Objetivo: associar cada área/estado à sua descrição. Ângulo: reconhecimento e diferenciação entre elementos da mesma família. Profundidade superficial. Existe porque é o modelo mental base e um conjunto numeroso demais para seleção múltipla.",
+          "especificacoes": "5 pares: diretório de trabalho ↔ onde os arquivos são editados no disco; staging area ↔ onde ficam as mudanças selecionadas para o próximo commit; repositório (.git) ↔ onde os commits ficam armazenados; untracked ↔ arquivo novo que o Git ainda não acompanha; modified ↔ arquivo rastreado alterado e ainda não preparado. Descrições com complexidade similar, sem citar o nome do estado."
+        },
+        {
+          "plan_id": "s01q04",
+          "tipo": "multipla_escolha",
+          "tema": "Escolha entre git init e git clone",
+          "observacoes": "git init e git clone (M). Objetivo: saber qual comando usar em cada situação inicial. Ângulo: situação prática. Profundidade aplicada. Existe porque a escolha errada é comum e o clone é muito usado, mas o init é esquecido.",
+          "especificacoes": "Conceito: init cria um repositório vazio numa pasta existente; clone copia um repositório remoto com todo o histórico. Dois pontos de divergência: (1) situação de projeto novo local sem remoto (erro plausível: indicar clone); (2) o que o clone traz consigo, histórico e vínculo com o remoto origin (erro plausível: dizer que copia só os arquivos atuais sem histórico)."
+        },
+        {
+          "plan_id": "s01q05",
+          "tipo": "verdadeiro_falso",
+          "tema": "Configuração de nome e e-mail (global × local)",
+          "observacoes": "git config (M). Objetivo: entender o escopo da configuração e sua função nos commits. Ângulo: consequência/comportamento. Profundidade intermediaria. Existe por ser feito raramente e por ser esquecido com alto risco.",
+          "especificacoes": "Dupla V/F. Conceito oposto: configuração com --global vale para todos os repositórios do usuário × configuração local vale apenas para o repositório atual. Detalhe diferenciador: a variante falsa troca o escopo (dizer que a configuração sem --global vale para todos os projetos da máquina). Falsa plausível porque o aluno lembra que existe a opção --global mas não o efeito exato de cada escopo."
+        }
+      ]
+    },
+    {
+      "title": "Ciclo Básico: Status, Add e Commit",
+      "questions": [
+        {
+          "plan_id": "s02q01",
+          "tipo": "ordenar_elementos",
+          "tema": "Sequência do ciclo básico para registrar uma alteração",
+          "observacoes": "Fluxo editar, status, add, commit (M). Objetivo: fixar a ordem prática do ciclo. Ângulo: procedimento. Profundidade aplicada. Existe porque é o procedimento mais importante do nível; uso único da forma Ordenar na seção, sem repetir o comando add por outra via.",
+          "especificacoes": "Critério: ordem lógica do ciclo. Sequência: editar o arquivo; git status para ver o que mudou; git add arquivo; git status para conferir o que está preparado; git commit -m com mensagem. Elementos de complexidade semelhante, sem que a descrição entregue a posição."
+        },
+        {
+          "plan_id": "s02q02",
+          "tipo": "multipla_escolha",
+          "tema": "Staging area: o que git add faz e o que o commit registra",
+          "observacoes": "git add e commit (M). Objetivo: compreender que o commit registra somente o que está na staging. Ângulo: consequência/comportamento. Profundidade intermediaria. Existe porque a staging é o conceito mais confuso do ciclo.",
+          "especificacoes": "Conceito: o commit grava apenas o que foi preparado com add; alterações não preparadas ficam fora. Dois pontos de divergência: (1) o que acontece com um arquivo modificado e não adicionado ao fazer commit (erro plausível: ele entra automaticamente); (2) função do add (erro plausível: dizer que o add já grava no histórico)."
+        },
+        {
+          "plan_id": "s02q03",
+          "tipo": "verdadeiro_falso",
+          "tema": "git commit -am e arquivos novos",
+          "observacoes": "git commit -am (M). Objetivo: reconhecer a limitação de não incluir arquivos untracked. Ângulo: consequência/comportamento. Profundidade intermediaria. Existe por ser atalho de alto risco de esquecimento e de erro silencioso.",
+          "especificacoes": "Dupla V/F. Conceito oposto: -am inclui arquivos já rastreados e modificados × inclui também arquivos novos ainda não rastreados. Detalhe diferenciador: a variante falsa afirma que -am adiciona todos os arquivos do diretório, inclusive novos. Falsa plausível porque o atalho parece equivalente a add . mais commit."
+        },
+        {
+          "plan_id": "s02q04",
+          "tipo": "selecao_multipla",
+          "tema": "Interpretação do git status",
+          "observacoes": "git status (M). Objetivo: saber ler os blocos da saída. Ângulo: interpretação de situação prática. Profundidade aplicada. Existe porque a leitura correta evita erros em todos os comandos seguintes.",
+          "especificacoes": "5 afirmações sobre uma saída descrita em texto: (1) arquivos em Changes to be committed já estão na staging (V); (2) arquivos em Changes not staged for commit foram modificados e ainda não preparados (V); (3) arquivos em Untracked files são novos e ainda não acompanhados (V); (4) arquivos em Untracked files já fazem parte do último commit (F); (5) arquivos em Changes to be committed já foram gravados no histórico (F)."
+        },
+        {
+          "plan_id": "s02q05",
+          "tipo": "multipla_escolha",
+          "tema": "git diff × git diff --staged",
+          "observacoes": "git diff (M). Objetivo: diferenciar o que cada variante compara. Ângulo: comparação entre comandos da mesma família. Profundidade intermediaria. Existe porque o uso é raro e o esquecimento é alto.",
+          "especificacoes": "Conceito: git diff mostra mudanças ainda não preparadas; git diff --staged mostra o que já está preparado para o próximo commit. Dois pontos de divergência: (1) o que git diff exibe após um add (erro plausível: continua exibindo a mudança já preparada); (2) o que --staged compara (erro plausível: compara com o remoto)."
+        },
+        {
+          "plan_id": "s02q06",
+          "tipo": "verdadeiro_falso",
+          "tema": "Qualidade de commits e mensagens",
+          "observacoes": "Boas mensagens e commits focados (M). Objetivo: distinguir boa e má prática. Ângulo: boa prática × má prática. Profundidade intermediaria. Existe porque a competência é pouco exercitada e importante para colaboração.",
+          "especificacoes": "Dupla V/F. Conceito oposto: commit pequeno e com mensagem descritiva facilita localizar e reverter mudanças × acumular muitas alterações num único commit genérico seria mais eficiente. Detalhe diferenciador: a falsa defende que juntar tudo em um commit com mensagem curta e vaga facilita o acompanhamento. Falsa plausível porque reduz o número de commits e parece mais organizado."
+        },
+        {
+          "plan_id": "s02q07",
+          "tipo": "multipla_escolha",
+          "tema": "Uso do .gitignore",
+          "observacoes": ".gitignore (M). Objetivo: entender finalidade e limite (não afeta arquivos já rastreados). Ângulo: consequência/comportamento. Profundidade aplicada. Existe porque a aplicação é pontual e esquecida, e o limite é uma armadilha comum.",
+          "especificacoes": "Conceito: .gitignore lista padrões de arquivos que o Git não deve acompanhar, como node_modules e arquivos com senhas; não remove arquivos que já estão rastreados. Dois pontos de divergência: (1) o que deve ir no .gitignore (erro plausível: arquivos-fonte importantes do projeto); (2) efeito sobre arquivo já commitado (erro plausível: ele deixa de ser rastreado automaticamente)."
+        }
+      ]
+    },
+    {
+      "title": "Histórico e Desfazendo Alterações",
+      "questions": [
+        {
+          "plan_id": "s03q01",
+          "tipo": "selecao_multipla",
+          "tema": "Consulta ao histórico com git log",
+          "observacoes": "git log e hash de commit (M) e git show (R). Objetivo: saber obter o histórico em formato resumido e ler seus elementos. Ângulo: reconhecimento de detalhes em conjunto. Profundidade superficial. Existe porque são vários detalhes pequenos revisáveis em conjunto.",
+          "especificacoes": "5 afirmações: (1) git log lista os commits do mais recente para o mais antigo (V); (2) git log --oneline mostra cada commit em uma linha com hash abreviado e mensagem (V); (3) o hash identifica de forma única um commit (V); (4) git log mostra também as alterações não commitadas (F); (5) git show exibe os detalhes de um commit específico (V)."
+        },
+        {
+          "plan_id": "s03q02",
+          "tipo": "multipla_escolha",
+          "tema": "Descartar alterações com git restore",
+          "observacoes": "git restore arquivo (M). Objetivo: compreender que o comando descarta mudanças não commitadas, sem volta. Ângulo: consequência/comportamento. Profundidade intermediaria. Existe por ser destrutivo e de alto risco de esquecimento.",
+          "especificacoes": "Conceito: git restore arquivo substitui a versão do diretório de trabalho pela última versão da staging/commit, perdendo edições não salvas no Git. Dois pontos de divergência: (1) destino das alterações descartadas (erro plausível: ficam guardadas numa pilha para recuperação); (2) o que acontece no histórico (erro plausível: cria um novo commit de reversão)."
+        },
+        {
+          "plan_id": "s03q03",
+          "tipo": "verdadeiro_falso",
+          "tema": "git restore --staged × git restore simples",
+          "observacoes": "git restore --staged (M). Objetivo: distinguir remover da staging de descartar a edição. Ângulo: comparação entre variantes da mesma família. Profundidade intermediaria. Existe porque os dois são frequentemente trocados.",
+          "especificacoes": "Dupla V/F. Conceito oposto: restore --staged apenas retira o arquivo da staging, mantendo as edições × restore --staged apaga as edições do arquivo. Detalhe diferenciador: a variante falsa afirma que --staged descarta as alterações do diretório de trabalho. Falsa plausível porque a palavra restore sugere restauração do conteúdo."
+        },
+        {
+          "plan_id": "s03q04",
+          "tipo": "relacionar_colunas",
+          "tema": "Comandos de desfazer e o que cada um faz",
+          "observacoes": "restore, restore --staged, revert, reset e stash (M/R). Objetivo: relacionar cada comando ao seu efeito. Ângulo: reconhecimento e diferenciação entre recursos da mesma família. Profundidade superficial. Existe porque a família tem alto risco de confusão e uma comparação ampla complementa as questões individuais.",
+          "especificacoes": "5 pares: git restore arquivo ↔ descarta edições não preparadas; git restore --staged arquivo ↔ tira da staging mantendo a edição; git revert ↔ cria um novo commit que desfaz outro; git reset --hard ↔ descarta mudanças e move o histórico para um commit; git stash ↔ guarda alterações temporariamente sem commit. Descrições encurtadas, sem repetir o nome do comando."
+        },
+        {
+          "plan_id": "s03q05",
+          "tipo": "multipla_escolha",
+          "tema": "Modos do git reset: soft, mixed e hard",
+          "observacoes": "git reset (M). Objetivo: diferenciar o alcance de cada modo. Ângulo: comparação e consequência. Profundidade intermediaria. Existe porque é muito confundido e perigoso.",
+          "especificacoes": "Conceito: soft mantém alterações na staging; mixed (padrão) mantém no diretório de trabalho sem staging; hard descarta também as alterações. Dois pontos de divergência: (1) o que acontece com as edições no modo soft (erro plausível: são apagadas); (2) o que o modo hard faz com o diretório de trabalho (erro plausível: preserva as edições)."
+        },
+        {
+          "plan_id": "s03q06",
+          "tipo": "verdadeiro_falso",
+          "tema": "Escolha entre revert e reset em histórico já enviado",
+          "observacoes": "revert × reset (M). Objetivo: escolher a forma segura de desfazer quando o commit já foi compartilhado. Ângulo: situação prática. Profundidade aplicada. Existe porque a decisão tem consequência real em colaboração.",
+          "especificacoes": "Dupla V/F. Conceito oposto: para desfazer um commit já enviado ao remoto, revert preserva o histórico × reset hard seria seguro mesmo com colegas usando esse histórico. Detalhe diferenciador: a variante falsa afirma que reset é preferível por apagar o commit sem deixar rastros. Falsa plausível porque parece mais limpo e eficiente."
+        }
+      ]
+    },
+    {
+      "title": "Branches e Merge",
+      "questions": [
+        {
+          "plan_id": "s04q01",
+          "tipo": "multipla_escolha",
+          "tema": "Finalidade das branches e HEAD",
+          "observacoes": "Conceito de branch e HEAD (M). Objetivo: compreender branch como linha independente e HEAD como ponteiro atual. Ângulo: conceito. Profundidade intermediaria. Existe por ser o alicerce para merge e colaboração.",
+          "especificacoes": "Conceito: branch permite desenvolver em paralelo sem afetar a linha principal; HEAD indica o ponto/branch em que se está. Dois pontos de divergência: (1) para que serve uma branch (erro plausível: criar uma cópia da pasta no disco); (2) o que o HEAD indica (erro plausível: o último commit enviado ao remoto)."
+        },
+        {
+          "plan_id": "s04q02",
+          "tipo": "relacionar_colunas",
+          "tema": "Comandos para trabalhar com branches",
+          "observacoes": "git branch, switch, checkout -b, merge, branch -d (M). Objetivo: associar comando e efeito. Ângulo: reconhecimento e sintaxe. Profundidade superficial. Existe porque são vários comandos curtos agrupáveis.",
+          "especificacoes": "5 pares: git branch ↔ lista as branches locais; git branch nome ↔ cria a branch sem trocar para ela; git switch nome ↔ troca para uma branch existente; git switch -c nome (ou checkout -b) ↔ cria e já troca; git branch -d nome ↔ exclui a branch já mesclada. Descrições sem citar o nome do comando."
+        },
+        {
+          "plan_id": "s04q03",
+          "tipo": "verdadeiro_falso",
+          "tema": "Efeito de criar uma branch sobre o diretório de trabalho",
+          "observacoes": "Criar e trocar de branch (M). Objetivo: entender que git branch nome não muda a branch ativa. Ângulo: consequência/comportamento. Profundidade intermediaria. Existe porque iniciantes trabalham na branch errada por esse motivo.",
+          "especificacoes": "Dupla V/F. Conceito oposto: git branch nome apenas cria a branch × cria e já passa a trabalhar nela. Detalhe diferenciador: a variante falsa afirma que, após git branch nome, os próximos commits já irão para a nova branch. Falsa plausível porque o aluno associa criar a trabalhar nela."
+        },
+        {
+          "plan_id": "s04q04",
+          "tipo": "multipla_escolha",
+          "tema": "Merge: direção e resultado",
+          "observacoes": "git merge (M). Objetivo: saber em qual branch se deve estar e o que será atualizado. Ângulo: situação prática. Profundidade aplicada. Existe porque a direção do merge é um erro frequente.",
+          "especificacoes": "Conceito: o merge é executado estando na branch de destino, trazendo as alterações da outra. Dois pontos de divergência: (1) em qual branch se executa o comando (erro plausível: na branch que será incorporada); (2) qual branch é atualizada (erro plausível: ambas ficam idênticas e sem relação de destino)."
+        },
+        {
+          "plan_id": "s04q05",
+          "tipo": "verdadeiro_falso",
+          "tema": "Fast-forward × merge com commit de mesclagem",
+          "observacoes": "Fast-forward (M). Objetivo: reconhecer quando o Git apenas avança o ponteiro e quando cria um commit de merge. Ângulo: consequência/comportamento. Profundidade intermediaria. Existe pelo alto risco de esquecimento e por explicar histórico linear × ramificado.",
+          "especificacoes": "Dupla V/F. Conceito oposto: se a branch principal não recebeu novos commits desde a criação da outra, o merge apenas avança o ponteiro (fast-forward) × sempre cria um commit de mesclagem. Detalhe diferenciador: a variante falsa afirma que o merge sempre gera um commit de mesclagem, mesmo sem divergência. Falsa plausível porque a ideia de unir sugere um novo commit."
+        },
+        {
+          "plan_id": "s04q06",
+          "tipo": "ordenar_elementos",
+          "tema": "Fluxo de uma feature branch até o merge",
+          "observacoes": "Fluxo de feature branch (M). Objetivo: aplicar branch, commit e merge em ordem. Ângulo: procedimento. Profundidade aplicada. Existe por ser o fluxo central da seção e a aplicação prática do conteúdo.",
+          "especificacoes": "Critério: ordem lógica do fluxo. Sequência: criar e trocar para a branch da funcionalidade; editar e fazer commits; voltar para a branch principal; git merge da branch da funcionalidade; excluir a branch já mesclada. Elementos de complexidade similar."
+        },
+        {
+          "plan_id": "s04q07",
+          "tipo": "selecao_multipla",
+          "tema": "Conflitos de merge: causas e resolução",
+          "observacoes": "Conflitos de merge (M). Objetivo: reconhecer causa, marcadores e procedimento de resolução. Ângulo: situação prática. Profundidade aplicada. Existe porque é procedimento pouco praticado e de alto risco de esquecimento.",
+          "especificacoes": "6 afirmações: (1) conflito ocorre quando as duas branches alteraram o mesmo trecho (V); (2) o Git marca o trecho conflitante com <<<<<<<, ======= e >>>>>>> (V); (3) é preciso editar o arquivo, escolher o conteúdo final e remover os marcadores (V); (4) após resolver, basta fazer add e commit para concluir o merge (V); (5) o Git resolve automaticamente qualquer conflito escolhendo a versão mais recente (F); (6) conflito só ocorre quando as branches alteram arquivos diferentes (F)."
+        }
+      ]
+    },
+    {
+      "title": "Repositórios Remotos e GitHub",
+      "questions": [
+        {
+          "plan_id": "s05q01",
+          "tipo": "ordenar_elementos",
+          "tema": "Publicar um projeto local novo no GitHub",
+          "observacoes": "Criar repositório remoto, remote add, push -u (M). Objetivo: seguir o procedimento completo de publicação inicial. Ângulo: procedimento. Profundidade aplicada. Existe por ser feito poucas vezes e ser facilmente esquecido.",
+          "especificacoes": "Critério: ordem lógica da publicação. Sequência: criar o repositório vazio no GitHub; git remote add origin URL; confirmar com git remote -v; git push -u origin main; verificar no GitHub. Elementos de complexidade similar, sem que a descrição entregue a posição."
+        },
+        {
+          "plan_id": "s05q02",
+          "tipo": "multipla_escolha",
+          "tema": "git pull × git fetch",
+          "observacoes": "pull e fetch (M). Objetivo: diferenciar baixar e integrar de apenas baixar. Ângulo: comparação de recursos confundidos. Profundidade intermediaria. Existe pela alta confusão e pelo risco de esquecimento.",
+          "especificacoes": "Conceito: fetch baixa as novidades do remoto sem alterar o diretório de trabalho; pull faz fetch e merge na branch atual. Dois pontos de divergência: (1) o efeito de fetch sobre os arquivos locais (erro plausível: atualiza imediatamente os arquivos); (2) o que o pull faz além de baixar (erro plausível: apenas baixa, sem integrar)."
+        },
+        {
+          "plan_id": "s05q03",
+          "tipo": "verdadeiro_falso",
+          "tema": "git push -u e branches remotas",
+          "observacoes": "push -u e origin/main (M). Objetivo: entender o vínculo upstream e o que o push envia. Ângulo: consequência/comportamento. Profundidade intermediaria. Existe porque o conceito explica mensagens frequentes como branch ahead.",
+          "especificacoes": "Dupla V/F. Conceito oposto: push envia apenas commits, não alterações não commitadas, e -u vincula a branch local à remota × push envia também arquivos modificados e não commitados. Detalhe diferenciador: a variante falsa afirma que o push inclui alterações ainda não commitadas do diretório de trabalho. Falsa plausível porque o aluno trata push como sincronizar pasta."
+        },
+        {
+          "plan_id": "s05q04",
+          "tipo": "relacionar_colunas",
+          "tema": "Comandos e termos de repositórios remotos",
+          "observacoes": "clone, remote, push, pull, fetch, origin (M/R). Objetivo: associar termo ou comando ao significado. Ângulo: reconhecimento e diferenciação. Profundidade superficial. Existe para revisar a família completa de comandos remotos de uma só vez.",
+          "especificacoes": "6 pares: origin ↔ nome padrão do repositório remoto; git remote -v ↔ lista remotos com suas URLs; git clone ↔ copia um repositório remoto inteiro; git push ↔ envia commits locais ao remoto; git fetch ↔ baixa novidades sem integrar; git pull ↔ baixa e integra na branch atual."
+        },
+        {
+          "plan_id": "s05q05",
+          "tipo": "selecao_multipla",
+          "tema": "Recursos do GitHub e formas de acesso (reconhecimento)",
+          "observacoes": "HTTPS × SSH, token, README, visibilidade e fork (R). Objetivo: familiarizar-se com opções do GitHub sem memorizar detalhes. Ângulo: reconhecimento em conjunto. Profundidade superficial. Existe para agrupar todo o conteúdo R da seção em uma única questão.",
+          "especificacoes": "5 afirmações: (1) o GitHub oferece URLs de clone via HTTPS e via SSH (V); (2) o acesso por HTTPS costuma usar token pessoal em vez da senha da conta (V); (3) o README.md é exibido como apresentação do repositório (V); (4) um repositório privado pode ser visto por qualquer pessoa na internet (F); (5) um fork cria uma cópia do repositório de outra conta na sua própria conta (V)."
+        },
+        {
+          "plan_id": "s05q06",
+          "tipo": "multipla_escolha",
+          "tema": "Situação prática: baixar um projeto existente do GitHub",
+          "observacoes": "git clone e remoto (M). Objetivo: aplicar clone e entender o vínculo automático com origin. Ângulo: situação prática. Profundidade aplicada. Existe porque é situação muito comum, mas com desdobramentos pouco observados.",
+          "especificacoes": "Conceito: após clone, o remoto origin já está configurado e o histórico completo está disponível. Dois pontos de divergência: (1) se é preciso rodar git remote add depois do clone (erro plausível: sim, obrigatoriamente); (2) o que fica disponível localmente (erro plausível: apenas a versão mais recente dos arquivos)."
+        }
+      ]
+    },
+    {
+      "title": "Colaboração, Conflitos e Boas Práticas",
+      "questions": [
+        {
+          "plan_id": "s06q01",
+          "tipo": "multipla_escolha",
+          "tema": "Push rejeitado: causa e reação adequada",
+          "observacoes": "Push rejeitado e pull antes de push (M). Objetivo: entender que o remoto está à frente e qual a ação segura. Ângulo: situação prática. Profundidade aplicada. Existe porque o problema é comum em colaboração e o aluno pode recorrer a soluções perigosas.",
+          "especificacoes": "Conceito: o push é rejeitado quando o remoto tem commits que o local não possui; a ação segura é integrar (pull) e então enviar. Dois pontos de divergência: (1) causa da rejeição (erro plausível: a senha expirou ou o repositório está cheio); (2) reação adequada (erro plausível: forçar o envio com push --force)."
+        },
+        {
+          "plan_id": "s06q02",
+          "tipo": "verdadeiro_falso",
+          "tema": "Pull request: finalidade e fluxo",
+          "observacoes": "Pull request (M). Objetivo: compreender que é uma proposta de integração discutida antes do merge, e não um comando do Git. Ângulo: conceito com contexto. Profundidade intermediaria. Existe porque é central no GitHub e pouco praticado em trabalhos individuais.",
+          "especificacoes": "Dupla V/F. Conceito oposto: pull request é um recurso do GitHub para propor a integração de uma branch e permitir revisão antes do merge × é um comando do Git que baixa alterações do remoto. Detalhe diferenciador: a variante falsa confunde pull request com git pull. Falsa plausível pela semelhança do nome."
+        },
+        {
+          "plan_id": "s06q03",
+          "tipo": "ordenar_elementos",
+          "tema": "Fluxo de contribuição via branch e pull request",
+          "observacoes": "Fluxo de colaboração e pull request (M). Objetivo: aplicar o ciclo completo de contribuição. Ângulo: procedimento. Profundidade aplicada. Existe por ser a aplicação integradora do conteúdo e pouco praticada.",
+          "especificacoes": "Critério: ordem lógica da contribuição. Sequência: git pull para atualizar a branch principal; criar uma branch para a tarefa; fazer commits; git push da branch para o GitHub; abrir o pull request; após aprovação, fazer o merge. Elementos de complexidade similar."
+        },
+        {
+          "plan_id": "s06q04",
+          "tipo": "selecao_multipla",
+          "tema": "Boas práticas de colaboração e segurança",
+          "observacoes": "Boas práticas e conflitos colaborativos (M). Objetivo: distinguir práticas adequadas de arriscadas. Ângulo: boa prática × má prática. Profundidade intermediaria. Existe porque são vários julgamentos curtos ligados à qualidade e à segurança.",
+          "especificacoes": "6 afirmações: (1) atualizar a branch com pull antes de começar a trabalhar reduz conflitos (V); (2) criar uma branch por tarefa mantém a principal estável (V); (3) senhas e chaves não devem ser commitadas, e se foram é preciso trocá-las (V); (4) conflitos em colaboração devem ser resolvidos por quem faz o merge, conversando com a equipe quando necessário (V); (5) é seguro usar push --force sempre que o push for rejeitado (F); (6) commitar tudo apenas no fim do dia é a melhor prática (F)."
+        },
+        {
+          "plan_id": "s06q05",
+          "tipo": "relacionar_colunas",
+          "tema": "Recursos de apoio do GitHub e da pesquisa",
+          "observacoes": "Issues, revisão, tags, releases, fork e documentação/IA (R). Objetivo: reconhecer a finalidade de cada recurso complementar. Ângulo: reconhecimento abrangente. Profundidade superficial. Existe para agrupar todo o conteúdo R de colaboração em uma questão.",
+          "especificacoes": "6 pares: issue ↔ registra tarefa, bug ou ideia para discussão; pull request ↔ propõe integração de mudanças com revisão; fork ↔ cópia de um repositório para a própria conta; tag ↔ marca um commit específico, como uma versão; release ↔ publicação de versão no GitHub; documentação oficial/IA ↔ fonte para aprender comandos e opções além do que foi memorizado."
+        },
+        {
+          "plan_id": "s06q06",
+          "tipo": "multipla_escolha",
+          "tema": "Resolver um conflito surgido ao integrar mudanças do remoto",
+          "observacoes": "Conflitos colaborativos (M). Objetivo: aplicar o procedimento de resolução ao contexto de pull. Ângulo: situação prática diferente da s04q07 (origem no pull). Profundidade aplicada. Existe porque o contexto colaborativo é onde o aluno mais enfrentará o problema.",
+          "especificacoes": "Conceito: ao fazer pull e surgir conflito, o merge fica pendente até que o aluno edite, adicione e finalize com commit. Dois pontos de divergência: (1) estado do repositório após o pull com conflito (erro plausível: o pull foi desfeito automaticamente); (2) como concluir (erro plausível: basta repetir o pull até o conflito sumir)."
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}

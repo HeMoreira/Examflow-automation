@@ -90,6 +90,8 @@ forms:
   folder_id: "1rDquYVum_h8HaHPJeDXAjuWnHdDILIdT"                      # pasta do Drive para a cópia (opcional)
   name_pattern: "{nome} - Revisão Completa"
   required: false
+  shuffle_options: true
+  shuffle_grid_rows: true
   points: {multipla_escolha: 2, selecao_multipla: 2, relacionar_colunas: 1, ordenar_elementos: 0, verdadeiro_falso: 1}
  
 # ===== Intervenção humana =====

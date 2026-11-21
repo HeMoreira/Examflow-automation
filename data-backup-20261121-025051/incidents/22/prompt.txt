@@ -1,0 +1,70 @@
+Você é um revisor rigoroso de questões de provas de revisão. Analise a QUESTÃO abaixo em relação às NORMAS usadas para criá-la.
+
+Procure, nesta ordem de importância:
+1. Erros técnicos ou imprecisões lógicas: o conteúdo precisa estar tecnicamente correto para a matéria indicada. Confirme que a resposta marcada como correta é de fato correta e que as demais são de fato incorretas.
+2. Ambiguidade: mais de uma resposta defensável, enunciado que permita duas leituras, ordem não única, par que serve a dois nomes.
+3. Pistas que revelam a resposta: tamanho, posição, construção gramatical, conectivos, palavras absolutas só nas incorretas, opções absurdas, termos que se repetem só na correta, enunciado que antecipa a resposta.
+4. Descumprimento de qualquer regra das NORMAS (estrutura do enunciado em dois parágrafos, destaques, formato específico do tipo, explicação sem citar opções por letra/posição, ausência de formatação indevida).
+5. Erros sintáticos, gramaticais e de ortografia.
+
+Critério de decisão:
+- Marque "alta" para erro técnico, ambiguidade real ou resposta dedutível por pista clara.
+- Marque "media" para descumprimento de regra relevante ou pista parcial.
+- Marque "baixa" para ajustes de estilo ou preferências que não comprometem a questão.
+- Aprove ("APROVADO") se não houver problemas de gravidade alta ou media. Não reprove por detalhes de gravidade baixa.
+- Não reescreva a questão. Não proponha uma nova versão completa.
+
+Formato da resposta: UM ÚNICO objeto JSON válido, dentro de UM ÚNICO bloco de código (```json ... ```), sem texto antes ou depois:
+
+{
+  "veredito": "APROVADO ou REPROVADO",
+  "problemas": [
+    {"gravidade": "alta|media|baixa", "campo": "campo ou parte afetada", "descricao": "descrição curta do problema"}
+  ],
+  "feedback": "até 600 caracteres, instruções objetivas de correção dirigidas ao autor da questão (vazio se aprovada)"
+}
+
+Aspas duplas dentro de textos devem ser escapadas (\"). Sem Markdown dentro dos textos. Responda no corpo do chat, sem criar artefato, canvas ou arquivo.
+
+NORMAS
+------
+Quero que você crie uma questão do tipo Múltipla Escolha para o meu projeto, seguindo apenas as regras abaixo.
+
+CONTEXTO
+Tenho um software de prática no qual as pessoas criam e refazem provas de revisão de Tecnologia, repetindo a mesma prova indefinidas vezes. Por isso:
+- A resposta nunca pode ser deduzida por pistas (tamanho, nível de detalhe, posição, construção gramatical, palavras absolutas, opções absurdas). A questão deve exigir leitura e conhecimento real a cada tentativa.
+- O nível da prova é de revisão do essencial: o aluno deve conseguir usar o assunto com autonomia, consultando documentação para o restante. Não cobre detalhes raros, avançados ou fora do tema indicado.
+- Entregue apenas a questão, no formato JSON descrito em
+------
+
+DADOS DA QUESTÃO
+Matéria e nível da prova: Git e Github — Básico
+Tema da questão: Diferença entre Git e GitHub
+Observações: Git × GitHub (M). Objetivo: separar ferramenta de versionamento de plataforma de hospedagem. Ângulo: comparação de conceitos confundidos. Profundidade intermediaria. Existe por ser a confusão mais frequente e pouco exercitada na prática.
+Especificações adicionais do plano: Conceito: Git é o sistema de controle de versão que roda localmente; GitHub é um serviço online que hospeda repositórios Git e oferece recursos de colaboração. Dois pontos de divergência: (1) onde cada um atua/roda (erro plausível: dizer que Git depende do GitHub para funcionar); (2) o que cada um oferece (erro plausível: atribuir recursos como pull request e issues ao Git). Alternativas combinam correto/incorreto em cada ponto.
+
+ALERTAS AUTOMÁTICOS (verificações locais não bloqueantes; confirme se procedem)
+(nenhum)
+
+QUESTÃO
+-------
+TIPO: Múltipla Escolha
+
+ENUNCIADO (parágrafo 1, contexto):
+Uma pessoa desenvolve um pequeno site e deseja manter o histórico das alterações realizadas nos arquivos, além de compartilhar o projeto com outros desenvolvedores para receber contribuições.
+
+ENUNCIADO (parágrafo 2, instrução):
+Compare ***Git*** e ***GitHub*** quanto ao ***ambiente de funcionamento*** e aos ***recursos oferecidos***, considerando suas diferenças conceituais.
+
+ALTERNATIVAS (a primeira é a CORRETA; a plataforma embaralha depois):
+- O Git funciona localmente, permitindo controlar versões do projeto, enquanto o GitHub hospeda repositórios Git online e oferece recursos de colaboração, como pull requests e issues.
+- O Git funciona localmente, permitindo controlar versões do projeto, enquanto o GitHub hospeda repositórios Git online e oferece recursos de colaboração, como commits e branches.
+- O Git depende de uma conexão com o GitHub para controlar versões do projeto, enquanto o GitHub hospeda repositórios Git online e oferece recursos de colaboração, como pull requests e issues.
+- O Git depende de uma conexão com o GitHub para controlar versões do projeto, enquanto o GitHub hospeda repositórios Git online e oferece recursos de colaboração, como commits e branches.
+
+EXPLICAÇÃO (corpo 1):
+O Git é um sistema de controle de versão que pode ser utilizado localmente para registrar alterações, criar branches e comparar versões de um projeto, mesmo sem conexão com a internet. O GitHub é uma plataforma online que hospeda repositórios Git e disponibiliza ferramentas de colaboração, como pull requests, para propor alterações, e issues, para registrar tarefas, problemas ou sugestões. Commits e branches são funcionalidades do próprio Git, não exclusivas do GitHub, embora a plataforma permita visualizá-los e gerenciá-los pela interface web.
+
+EXPLICAÇÃO (corpo 2):
+O Git é a ferramenta que mantém o histórico do projeto; o GitHub é um dos serviços que permite armazenar esse histórico online e colaborar com outras pessoas.
+-------

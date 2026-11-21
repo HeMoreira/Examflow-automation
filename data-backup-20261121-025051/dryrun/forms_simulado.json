@@ -1,0 +1,319 @@
+{
+  "form1": {
+    "formId": "form1",
+    "info": {
+      "title": "Prova HTML Básico"
+    },
+    "items": [
+      {
+        "title": "Estrutura do documento",
+        "textItem": {},
+        "itemId": "it0001"
+      },
+      {
+        "title": "Páginas HTML bem formadas são interpretadas de forma previsível pelos navegadores. [q001]\n\nAnalise a afirmação sobre a ***finalidade*** da ***declaração DOCTYPE***.",
+        "questionItem": {
+          "question": {
+            "required": true,
+            "choiceQuestion": {
+              "type": "RADIO",
+              "options": [
+                {
+                  "value": "Informa ao navegador o modo de interpretação do documento, devendo aparecer antes da tag html."
+                },
+                {
+                  "value": "Informa ao navegador o modo de interpretação do documento, devendo aparecer dentro da tag head."
+                },
+                {
+                  "value": "Define o idioma principal do documento para leitores de tela, devendo aparecer antes da tag html."
+                },
+                {
+                  "value": "Define o idioma principal do documento para leitores de tela, devendo aparecer dentro da tag head."
+                }
+              ],
+              "shuffle": true
+            },
+            "grading": {
+              "pointValue": 2,
+              "correctAnswers": {
+                "answers": [
+                  {
+                    "value": "Informa ao navegador o modo de interpretação do documento, devendo aparecer antes da tag html."
+                  }
+                ]
+              },
+              "whenRight": {
+                "text": "A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.\n\nPense nisso como uma regra de trânsito: cada sinal tem um significado preciso."
+              },
+              "whenWrong": {
+                "text": "A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.\n\nPense nisso como uma regra de trânsito: cada sinal tem um significado preciso."
+              }
+            }
+          }
+        },
+        "itemId": "it0002"
+      },
+      {
+        "title": "**IGNORE ESSA QUESTÃO:** O tipo de questão \"ordenar elementos\" não é suportado pelo google forms.\n\nPáginas HTML bem formadas são interpretadas de forma previsível pelos navegadores. [q002]\n\nOrdene os elementos da ***estrutura básica*** de um ***documento***, de fora para dentro e de cima para baixo.",
+        "questionItem": {
+          "question": {
+            "required": true,
+            "choiceQuestion": {
+              "type": "DROP_DOWN",
+              "options": [
+                {
+                  "value": "<!DOCTYPE html>"
+                },
+                {
+                  "value": "<html>"
+                },
+                {
+                  "value": "<head>"
+                },
+                {
+                  "value": "<body>"
+                }
+              ]
+            },
+            "grading": {
+              "pointValue": 0,
+              "correctAnswers": {
+                "answers": [
+                  {
+                    "value": "<!DOCTYPE html>"
+                  }
+                ]
+              },
+              "whenRight": {
+                "text": "A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.\n\nPense nisso como uma regra de trânsito: cada sinal tem um significado preciso."
+              },
+              "whenWrong": {
+                "text": "A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.\n\nPense nisso como uma regra de trânsito: cada sinal tem um significado preciso."
+              }
+            }
+          }
+        },
+        "itemId": "it0003"
+      },
+      {
+        "title": "Páginas HTML bem formadas são interpretadas de forma previsível pelos navegadores. [q003]\n\nAnalise a afirmação sobre o ***atributo alt*** das ***imagens***:\n\n*\"O atributo alt de uma imagem fornece um texto alternativo exibido quando o arquivo não carrega e ignorado por leitores de tela, que descrevem o conteúdo visual por conta própria ao usuário.\"*",
+        "questionItem": {
+          "question": {
+            "required": true,
+            "choiceQuestion": {
+              "type": "RADIO",
+              "options": [
+                {
+                  "value": "Verdadeiro"
+                },
+                {
+                  "value": "Falso"
+                }
+              ]
+            },
+            "grading": {
+              "pointValue": 1,
+              "correctAnswers": {
+                "answers": [
+                  {
+                    "value": "Falso"
+                  }
+                ]
+              },
+              "whenRight": {
+                "text": "A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.\n\nPense nisso como uma regra de trânsito: cada sinal tem um significado preciso."
+              },
+              "whenWrong": {
+                "text": "A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.\n\nPense nisso como uma regra de trânsito: cada sinal tem um significado preciso."
+              }
+            }
+          }
+        },
+        "itemId": "it0004"
+      },
+      {
+        "title": "Páginas HTML bem formadas são interpretadas de forma previsível pelos navegadores. [q003]\n\nAnalise a afirmação sobre o ***atributo alt*** das ***imagens***:\n\n*\"O atributo alt de uma imagem fornece um texto alternativo exibido quando o arquivo não carrega e lido por leitores de tela para descrever o conteúdo visual ao usuário.\"*",
+        "questionItem": {
+          "question": {
+            "required": true,
+            "choiceQuestion": {
+              "type": "RADIO",
+              "options": [
+                {
+                  "value": "Verdadeiro"
+                },
+                {
+                  "value": "Falso"
+                }
+              ]
+            },
+            "grading": {
+              "pointValue": 1,
+              "correctAnswers": {
+                "answers": [
+                  {
+                    "value": "Verdadeiro"
+                  }
+                ]
+              },
+              "whenRight": {
+                "text": "A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.\n\nPense nisso como uma regra de trânsito: cada sinal tem um significado preciso."
+              },
+              "whenWrong": {
+                "text": "A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.\n\nPense nisso como uma regra de trânsito: cada sinal tem um significado preciso."
+              }
+            }
+          }
+        },
+        "itemId": "it0005"
+      },
+      {
+        "title": "Texto, links e imagens",
+        "pageBreakItem": {},
+        "itemId": "it0006"
+      },
+      {
+        "title": "Páginas HTML bem formadas são interpretadas de forma previsível pelos navegadores. [q004]\n\nAssinale todas as afirmações corretas sobre a ***tag title*** e o ***cabeçalho***.",
+        "questionItem": {
+          "question": {
+            "required": true,
+            "choiceQuestion": {
+              "type": "CHECKBOX",
+              "options": [
+                {
+                  "value": "Costuma definir o nome exibido na aba do navegador."
+                },
+                {
+                  "value": "Costuma definir o nome sugerido ao favoritar a página."
+                },
+                {
+                  "value": "Costuma definir o título visível dentro do corpo da página."
+                },
+                {
+                  "value": "Costuma definir o nome do arquivo HTML no servidor."
+                }
+              ],
+              "shuffle": true
+            },
+            "grading": {
+              "pointValue": 2,
+              "correctAnswers": {
+                "answers": [
+                  {
+                    "value": "Costuma definir o nome exibido na aba do navegador."
+                  },
+                  {
+                    "value": "Costuma definir o nome sugerido ao favoritar a página."
+                  }
+                ]
+              },
+              "whenRight": {
+                "text": "A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.\n\nPense nisso como uma regra de trânsito: cada sinal tem um significado preciso."
+              },
+              "whenWrong": {
+                "text": "A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.\n\nPense nisso como uma regra de trânsito: cada sinal tem um significado preciso."
+              }
+            }
+          }
+        },
+        "itemId": "it0007"
+      },
+      {
+        "title": "Páginas HTML bem formadas são interpretadas de forma previsível pelos navegadores. [q005]\n\nRelacione as ***tags*** às suas ***funções***.\n\n*A: Agrupa texto em um parágrafo.*\n*B: Cria um link para outro recurso.*\n*C: Marca o título de maior nível.*\n*D: Incorpora uma imagem na página.*",
+        "questionGroupItem": {
+          "questions": [
+            {
+              "required": true,
+              "rowQuestion": {
+                "title": "<p>"
+              },
+              "grading": {
+                "pointValue": 1,
+                "correctAnswers": {
+                  "answers": [
+                    {
+                      "value": "A"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "required": true,
+              "rowQuestion": {
+                "title": "<a>"
+              },
+              "grading": {
+                "pointValue": 1,
+                "correctAnswers": {
+                  "answers": [
+                    {
+                      "value": "B"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "required": true,
+              "rowQuestion": {
+                "title": "<h1>"
+              },
+              "grading": {
+                "pointValue": 1,
+                "correctAnswers": {
+                  "answers": [
+                    {
+                      "value": "C"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "required": true,
+              "rowQuestion": {
+                "title": "<img>"
+              },
+              "grading": {
+                "pointValue": 1,
+                "correctAnswers": {
+                  "answers": [
+                    {
+                      "value": "D"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "grid": {
+            "columns": {
+              "type": "RADIO",
+              "options": [
+                {
+                  "value": "A"
+                },
+                {
+                  "value": "B"
+                },
+                {
+                  "value": "C"
+                },
+                {
+                  "value": "D"
+                }
+              ]
+            }
+          }
+        },
+        "itemId": "it0008"
+      }
+    ],
+    "settings": {
+      "quizSettings": {
+        "isQuiz": true
+      }
+    }
+  }
+}

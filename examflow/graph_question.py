@@ -81,7 +81,9 @@ def build_question_graph(d: Deps, checkpoint_path: str):
     resend_full = bool(cfg.get("flow.resend_full_prompt_on_feedback", True))
     on_exceed = str(cfg.get("flow.on_exceed", "defer"))
     points = cfg.get("forms.points", {}) or {}
-    required = bool(cfg.get("forms.required", True))
+    required = bool(cfg.get("forms.required", False))
+    shuffle = bool(cfg.get("forms.shuffle_options", True))
+    shuffle_grid_rows = bool(cfg.get("forms.shuffle_grid_rows", True))
 
     # ------------------------------------------------------------------ helpers de parsing
     def try_parse(text: str, tipo: str, errors: list[str]) -> QuestionData | None:
@@ -252,7 +254,7 @@ def build_question_graph(d: Deps, checkpoint_path: str):
 
     def format_forms(s: QState) -> dict:
         q, _ = sanitize_question(QuestionData(**s["question"]))
-        items = build_items(q, s["qid"], points, required)
+        items = build_items(q, s["qid"], points, required, shuffle, shuffle_grid_rows)
         errs = forms_lint(items)
         if errs and d.gemini.configured:
             try:
@@ -261,7 +263,7 @@ def build_question_graph(d: Deps, checkpoint_path: str):
                 q2 = try_parse(out, s["tipo"], errs2)
                 if q2 is not None:
                     q2, _ = sanitize_question(q2)
-                    items2 = build_items(q2, s["qid"], points, required)
+                    items2 = build_items(q2, s["qid"], points, required, shuffle, shuffle_grid_rows)
                     if not forms_lint(items2):
                         q, items, errs = q2, items2, []
                         _log(d, s, "forms", "formatação ajustada pela API Gemini")

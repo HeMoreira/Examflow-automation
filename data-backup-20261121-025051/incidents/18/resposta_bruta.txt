@@ -1,0 +1,22 @@
+```
+{
+  "competencia": "Em nível Básico, usar bem Git e GitHub significa conseguir versionar um projeto pequeno sozinho e colaborar de forma simples: criar e clonar repositórios, registrar alterações com commits claros, trabalhar com branches, mesclar, enviar e baixar mudanças do GitHub e resolver conflitos simples. O aluno deve compreender o modelo mental (diretório de trabalho, área de preparação, repositório local e remoto) e dominar os comandos do dia a dia sem consulta. Também deve reconhecer recursos complementares (stash, tags, rebase, issues) e saber consultar a documentação ou uma IA para aprofundar. Fluxos avançados, reescrita de histórico e administração de repositórios ficam fora.",
+  "visao_geral": {
+    "secoes": [
+      "Fundamentos do Git e Configuração Inicial",
+      "Ciclo Básico: Status, Add e Commit",
+      "Histórico e Desfazendo Alterações",
+      "Branches e Merge",
+      "Repositórios Remotos e GitHub",
+      "Colaboração, Conflitos e Boas Práticas"
+    ],
+    "total_questoes": 33,
+    "distribuicao_por_tipo": {"multipla_escolha": 9, "selecao_multipla": 6, "verdadeiro_falso": 9, "relacionar_colunas": 6, "ordenar_elementos": 3},
+    "observacoes_plataforma": "Todos os cinco tipos foram usados. Ordenar Elementos foi limitado a 3 questões, onde a sequência procedimental é realmente o conhecimento (fluxo de commit, de branch e de conflito). Cada dupla V/F conta como uma entrada; por isso a quantidade de entradas V/F é 9 e a quantidade total de itens V/F no banco é 18."
+  },
+  "secoes": [
+    {
+      "titulo": "Fundamentos do Git e Configuração Inicial",
+      "inventario": [
+        ["Git × GitHub (ferramenta local de versionamento × serviço de hospedagem)", "M", "alta",
+```

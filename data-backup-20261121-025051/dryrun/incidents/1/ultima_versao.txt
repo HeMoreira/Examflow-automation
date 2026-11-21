@@ -1,0 +1,19 @@
+TIPO: Múltipla Escolha
+
+ENUNCIADO (parágrafo 1, contexto):
+Páginas HTML bem formadas são interpretadas de forma previsível pelos navegadores. [q006]
+
+ENUNCIADO (parágrafo 2, instrução):
+Analise a afirmação sobre a ***finalidade*** da ***declaração DOCTYPE***.
+
+ALTERNATIVAS (a primeira é a CORRETA; a plataforma embaralha depois):
+- Informa ao navegador o modo de interpretação do documento, devendo aparecer antes da tag html.
+- Informa ao navegador o modo de interpretação do documento, devendo aparecer dentro da tag head.
+- Define o idioma principal do documento para leitores de tela, devendo aparecer antes da tag html.
+- Define o idioma principal do documento para leitores de tela, devendo aparecer dentro da tag head.
+
+EXPLICAÇÃO (corpo 1):
+A informação correta é a descrita pela primeira alternativa em conjunto com seu complemento. Trocar os termos confundíveis muda o comportamento do navegador. Por isso vale conferir cada detalhe antes de decidir.
+
+EXPLICAÇÃO (corpo 2):
+Pense nisso como uma regra de trânsito: cada sinal tem um significado preciso.
