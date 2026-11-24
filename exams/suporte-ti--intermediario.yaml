@@ -1,0 +1,10 @@
+nome: "Suporte de TI Intermediário"
+materia: "Suporte de TI"
+nivel: "Intermediário"
+slug: suporte-ti--intermediario
+observacoes:
+  lista_secoes: ""
+  conteudos_obrigatorios: ""
+  conteudos_x: "organização dos níveis de atendimento N1 e N2, registro e escalonamento de chamados, responsabilidades dos profissionais e boas práticas de comunicação com usuários. Também explora conhecimentos básicos de informática, como siglas e componentes de hardware, firmware, memória RAM, armazenamento SSD, unidades de medida, conectores, periféricos, impressoras, manutenção preventiva e cuidados contra eletricidade estática. São avaliados conceitos de sistemas operacionais, gerenciamento de arquivos e pastas, extensões, permissões de usuários, instalação de softwares, atualizações, drivers, atalhos de teclado, comandos de terminal, ferramentas de diagnóstico e recuperação do Windows. A parte de redes aborda equipamentos de conectividade, endereçamento IP, DHCP, DNS, gateway, máscara de sub-rede, MAC, Wi-Fi, cabeamento, protocolos de internet, HTTP e HTTPS, além de procedimentos para diagnosticar problemas de conexão. Em segurança da informação, são apresentados tipos de ameaças digitais, antivírus, firewall, phishing, ransomware, senhas fortes, autenticação em dois fatores, proteção de dados pessoais, atualizações de segurança e cuidados com dispositivos externos. A prova também contempla métodos de backup, incluindo os modelos incremental e diferencial, a regra 3-2-1 e a importância dos testes de restauração. Por fim, aborda práticas de diagnóstico técnico, investigação de falhas, análise de desempenho, documentação, escalonamento de chamados, consulta à documentação oficial, validação de comandos, controle de ativos e identificação de equipamentos por número de série, garantia, etiqueta e patrimônio."
+  enfase: ""
+  outras: ""
