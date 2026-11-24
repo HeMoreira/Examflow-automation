@@ -1,8 +1,4 @@
-"""Modelos e normalização permissiva de plano e questões.
-
-Os chats variam nomes de campos, acentos e formatos. Aqui tudo é convertido para um formato canônico
-antes de qualquer validação; o que não puder ser convertido vira uma lista de problemas legíveis.
-"""
+"""Normaliza formatos de plano e questão em estruturas canônicas e valida campos essenciais."""
 from __future__ import annotations
 
 import re
@@ -375,6 +371,21 @@ def normalize_question(obj: Any, tipo: str) -> QuestionData:
     if probs:
         raise QuestionFormatError(probs)
     return q
+
+
+_TYPE_FIELDS = {
+    "multipla_escolha": ("alternativa_correta", "alternativas_incorretas"),
+    "selecao_multipla": ("afirmacoes_corretas", "afirmacoes_incorretas"),
+    "relacionar_colunas": ("pares",),
+    "ordenar_elementos": ("elementos",),
+    "verdadeiro_falso": ("afirmacao_verdadeira", "afirmacao_falsa"),
+}
+
+
+def question_fields(tipo: str) -> tuple[str, ...]:
+    """Campos de QuestionData que existem para o tipo, na ordem do esquema."""
+    return ("tipo", "enunciado_contexto", "enunciado_instrucao", *_TYPE_FIELDS[tipo],
+            "explicacao_corpo1", "explicacao_corpo2")
 
 
 def question_schema_example(tipo: str) -> str:

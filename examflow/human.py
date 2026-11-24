@@ -1,21 +1,16 @@
-"""Intervenção humana: incidentes persistentes, notificação, guia passo a passo e resolução.
- 
-Fluxo: um nó do grafo detecta um problema que não se resolve sozinho -> abre um incidente (SQLite + pasta
-data/incidents/<id>/ com README, prompt e screenshot) -> o grafo pausa (interrupt do LangGraph) -> você resolve
-pelo terminal (modo interativo) ou depois com `python -m examflow resolve <id> --action ...` -> a execução retoma
-exatamente do ponto em que parou."""
+"""Cria incidentes com artefatos e guia de resolução, notifica e registra decisões humanas."""
 from __future__ import annotations
- 
+
 import os
 import shlex
 import shutil
 import subprocess
 import sys
 from pathlib import Path
- 
+
 from .db import DB
 from .util import fmt_ts, now, truncate
- 
+
 ACTIONS = {
     "retry": "tentar novamente a etapa (depois de você corrigir o problema)",
     "paste": "você mesmo obteve a resposta (cole em resposta.txt ou use --file): o sistema segue com ela",
@@ -24,7 +19,7 @@ ACTIONS = {
     "accept": "aceitar a versão atual como está e seguir",
     "abort": "interromper toda a execução",
 }
- 
+
 KINDS: dict[str, dict] = {
     "LOGIN_REQUIRED": {
         "title": "Login necessário", "allowed": ["retry", "skip", "abort"],
@@ -110,8 +105,13 @@ KINDS: dict[str, dict] = {
                  "continuar com 'retry'."),
     },
 }
- 
- 
+
+
+def kind_meta(kind: str) -> dict:
+    """Título, ações permitidas e ajuda do tipo de incidente (padrão seguro para tipos desconhecidos)."""
+    return KINDS.get(kind) or {"title": kind, "allowed": ["retry", "skip", "abort"], "help": ""}
+
+
 def read_clipboard() -> str:
     """Lê a área de transferência (Wayland: wl-paste; X11: xclip/xsel). Vazio se indisponível."""
     for cmd in (["wl-paste", "--no-newline"], ["xclip", "-selection", "clipboard", "-o"], ["xsel", "-b", "-o"]):
@@ -123,8 +123,8 @@ def read_clipboard() -> str:
             except Exception:  # noqa: BLE001
                 continue
     return ""
- 
- 
+
+
 def read_multiline(end: str = "FIM") -> str:
     print(f"Cole o conteúdo e, em uma linha nova, digite {end} e ENTER (ou Ctrl-D):")
     lines = []
@@ -137,13 +137,13 @@ def read_multiline(end: str = "FIM") -> str:
             break
         lines.append(ln)
     return "\n".join(lines)
- 
- 
+
+
 class Human:
     def __init__(self, cfg, db: DB, interactive: bool | None = None):
         self.cfg, self.db = cfg, db
         self.interactive = (sys.stdin.isatty() and bool(cfg.get("human.interactive", True))) if interactive is None else interactive
- 
+
     # ---------- abrir ----------
     def open_incident(self, exam_id: int | None, qid: str | None, kind: str, service: str, message: str,
                       payload: dict | None = None, prompt_text: str | None = None, shot: str | None = None,
@@ -155,7 +155,7 @@ class Human:
         inc_id = self.db.create_incident(exam_id, qid, kind, service, message, payload)
         folder = self.cfg.incidents_dir / str(inc_id)
         folder.mkdir(parents=True, exist_ok=True)
-        meta = KINDS.get(kind, {"title": kind, "allowed": ["retry", "skip", "abort"], "help": ""})
+        meta = kind_meta(kind)
         cmd_base = f"python -m examflow resolve {inc_id} --action"
         lines = [
             f"# Incidente {inc_id}: {meta['title']}", "",
@@ -180,7 +180,7 @@ class Human:
         self.notify(f"examflow: {meta['title']}", f"Incidente {inc_id}" + (f" ({qid})" if qid else "") + f": {truncate(message, 160)}")
         self.db.touch_incident_notified(inc_id)
         return inc_id
- 
+
     # ---------- notificar ----------
     def notify(self, title: str, body: str) -> None:
         sys.stderr.write(f"\a\n[!] {title} — {body}\n")
@@ -193,7 +193,7 @@ class Human:
                 subprocess.run(["notify-send", "-u", "critical", title, body], timeout=10, check=False, capture_output=True)
         except Exception:  # noqa: BLE001  (notificação nunca pode derrubar o fluxo)
             pass
- 
+
     def renotify_due(self) -> list[dict]:
         every = float(self.cfg.get("human.renotify_minutes", 30)) * 60
         due = []
@@ -204,13 +204,13 @@ class Human:
                 self.db.touch_incident_notified(inc["id"])
                 due.append(inc)
         return due
- 
+
     # ---------- resolver ----------
     def resolve(self, inc_id: int, action: str, text: str | None = None, file: str | None = None) -> dict:
         inc = self.db.incident(inc_id)
         if inc["status"] != "OPEN":
             raise ValueError(f"incidente {inc_id} já foi resolvido")
-        allowed = KINDS.get(inc["kind"], {}).get("allowed", ["retry", "skip", "abort"])
+        allowed = kind_meta(inc["kind"])["allowed"]
         if action not in allowed:
             raise ValueError(f"ação '{action}' não vale para {inc['kind']}. Permitidas: {', '.join(allowed)}")
         res: dict = {"action": action}
@@ -226,15 +226,15 @@ class Human:
         self.db.resolve_incident(inc_id, res)
         self.db.log(inc.get("exam_id"), inc.get("qid"), "incident", f"#{inc_id} resolvido: {action}")
         return res
- 
+
     def resolution(self, inc_id: int) -> dict | None:
         inc = self.db.incident(inc_id)
         return inc["resolution"] if inc["status"] == "RESOLVED" else None
- 
+
     # ---------- terminal interativo ----------
     def ask_interactive(self, inc_id: int) -> dict | None:
         inc = self.db.incident(inc_id)
-        meta = KINDS.get(inc["kind"], {"title": inc["kind"], "allowed": ["retry", "skip", "abort"], "help": ""})
+        meta = kind_meta(inc["kind"])
         print(f"\n=== INTERVENÇÃO NECESSÁRIA — incidente {inc_id}: {meta['title']} ===")
         print(f"Questão: {inc.get('qid') or '(geral)'}   Serviço: {inc.get('service') or '-'}")
         print(f"Mensagem: {inc['message']}\n\n{meta['help']}\n")

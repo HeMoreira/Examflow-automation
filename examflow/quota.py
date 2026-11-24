@@ -1,7 +1,4 @@
-"""Controle local de cota da API gratuita do Gemini, com cadeia de modelos por nível de tarefa.
-
-Os limites reais por modelo não são publicados em tabela pública: confira no Google AI Studio e ajuste rpm/rpd
-em config.yaml. O sistema também aprende com os erros 429 (lê o tempo de espera informado pela API)."""
+"""Controla cotas por modelo, limites de uso e seleção/rodízio de modelos Gemini."""
 from __future__ import annotations
 
 import re
@@ -45,6 +42,14 @@ class QuotaManager:
                 return spec["model"]
             earliest = at if earliest is None else min(earliest, at)
         raise PauseUntil(earliest or now() + 300, f"cota da API Gemini esgotada (nível '{tier}')", "gemini_api")
+
+    def has_capacity(self, tier: str) -> bool:
+        """True se ainda há cota livre agora em algum modelo do nível (sem consumir nem pausar)."""
+        try:
+            self.pick(tier)
+        except PauseUntil:
+            return False
+        return True
 
     def record(self, model: str) -> None:
         self.db.quota_inc(model, pacific_day())

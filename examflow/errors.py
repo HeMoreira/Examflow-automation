@@ -1,9 +1,13 @@
-"""Exceções tipadas. O grafo converte cada uma em pausa por tempo, nova tentativa ou intervenção humana."""
+"""Define exceções usadas para sinalizar falhas, pausas, limites e incidentes do fluxo."""
 from __future__ import annotations
 
 
 class ExamflowError(Exception):
     pass
+
+
+class ConfigError(ExamflowError):
+    """Configuração ou arquivo de prompt ausente/inválido (nível desconhecido, prompt de plano que não existe...)."""
 
 
 class PauseUntil(ExamflowError):

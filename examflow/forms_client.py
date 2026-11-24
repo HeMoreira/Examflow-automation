@@ -1,9 +1,7 @@
-"""Cliente do Google Forms/Drive. A lógica de seções e posição é independente da rede (FormsBase),
-para ser testada com um Forms falso. A classe GoogleFormsClient só implementa chamadas HTTP."""
+"""Cliente e operações de alto nível para criar formulário, organizar seções e publicar itens no Google Forms."""
 from __future__ import annotations
 
 import re
-import time
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -23,7 +21,6 @@ def form_url(form_id: str) -> str:
 class PublishResult:
     item_ids: list[str]
     warnings: list[str] = field(default_factory=list)
-    already_there: bool = False
 
 
 def _title(item: dict) -> str:
@@ -89,7 +86,7 @@ class FormsBase:
         form = self._get(form_id)
         cur = form.get("items", [])
         if own_item_ids and all(any(i.get("itemId") == x for i in cur) for x in own_item_ids):
-            return PublishResult(list(own_item_ids), ["itens já existiam no formulário (nada foi duplicado)"], True)
+            return PublishResult(list(own_item_ids), ["itens já existiam no formulário (nada foi duplicado)"])
 
         titles_norm = {norm_text(s) for s in sections}
         warnings: list[str] = []
@@ -107,9 +104,8 @@ class FormsBase:
         m = find_marker(cur, section_title, titles_norm)
         assert m is not None
         idx = question_insert_index(cur, m, titles_norm, set(prior_item_ids))
-        payload = items
         try:
-            replies = self._send(form_id, payload, idx)
+            replies = self._send(form_id, items, idx)
         except FormsRejected as e:
             # Só repetir sem grading quando a rejeição aponta explicitamente para grading de grade.
             # Outros erros da API não devem ser mascarados por uma segunda tentativa.

@@ -64,13 +64,23 @@ services:
     start_timeout: 90
     stable_seconds: 5
  
-# ===== Gemini API (uso mínimo: reparo de JSON e ajuste para o Forms) =====
+# ===== Níveis de prova =====
+# Cada nível tem o seu prompt de plano (arquivo dentro de prompts/). O nível da prova (campo `nivel` do YAML da prova,
+# sem diferenciar maiúsculas/acentos) escolhe o prompt. Nível que não está aqui, ou cujo arquivo ainda não existe,
+# faz a execução parar logo no início com uma mensagem clara (nada é aberto no navegador).
+levels:
+  basico: {plan_prompt: plan_basico.md}
+  intermediario: {plan_prompt: plan_intermediario.md}   # o arquivo ainda não existe: crie-o para liberar o nível
+
+# ===== Gemini API (reparo de JSON, ajuste para o Forms e resgate de questões reprovadas) =====
 # CONFIRME os nomes e limites no Google AI Studio (mudam com frequência). rpm/rpd são o SEU teto de segurança.
 gemini:
   max_input_chars: 30000
   tiers:
-    simple:
+    simple:                          # reparos baratos: modelo mais leve primeiro
       - {model: gemini-2.5-flash-lite, rpm: 10, rpd: 900}
+      - {model: gemini-2.5-flash, rpm: 8, rpd: 200}
+    rescue:                          # resgate de questão: se sua conta tiver um modelo mais forte na camada gratuita, ponha-o primeiro
       - {model: gemini-2.5-flash, rpm: 8, rpd: 200}
  
 # ===== Fluxo =====
@@ -81,6 +91,7 @@ flow:
   auto_retry_wait_seconds: 20
   resend_full_prompt_on_feedback: true
   on_exceed: defer                   # defer = marca NEEDS_REVIEW e segue; human = para e pergunta
+  gemini_rescue_after: 3             # após N reprovações seguidas do revisor, 1 tentativa de correção pela API Gemini (se houver cota); 0 desativa
   plan_max_continuations: 0          # 0 = se o plano vier cortado, você continua à mão na conversa aberta (poupa cota)
   max_consecutive_incidents: 3       # disjuntor: encerra se vários incidentes seguidos
  

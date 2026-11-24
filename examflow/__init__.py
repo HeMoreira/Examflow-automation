@@ -1,3 +1,3 @@
-"""examflow: automação do fluxo de criação de provas (Claude -> ChatGPT -> Gemini -> Google Forms)."""
+"""Pacote da automação Examflow."""
 
 __version__ = "1.0.0"

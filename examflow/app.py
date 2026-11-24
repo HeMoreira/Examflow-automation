@@ -1,4 +1,4 @@
-"""Monta as dependências: modo real (Chrome + Gemini API + Google Forms) ou --dry-run (tudo simulado)."""
+"""Constrói dependências reais ou simuladas para os grafos e o executor."""
 from __future__ import annotations
 
 import shutil
@@ -7,6 +7,7 @@ import time
 from .db import DB
 from .flow_common import Deps
 from .human import Human
+from .levels import LevelRegistry
 from .prompts import PromptStore
 from .quota import QuotaManager
 
@@ -28,7 +29,7 @@ def build_deps(cfg, dry_run: bool = False, interactive: bool | None = None, fres
             shutil.rmtree(cfg.data_dir, ignore_errors=True)
     db = DB(cfg.data_dir / "state.db")
     human = Human(cfg, db, interactive)
-    prompts = PromptStore(cfg.prompts_dir)
+    prompts = PromptStore(cfg.prompts_dir, LevelRegistry.from_cfg(cfg))
     quota = QuotaManager(db, cfg)
     if dry_run:
         from .fakes import FakeChats, FakeForms, FakeGemini
