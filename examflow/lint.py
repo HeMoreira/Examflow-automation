@@ -1,5 +1,4 @@
-"""Verificações locais (gratuitas) das regras objetivas. Erros bloqueiam e geram feedback direto para o ChatGPT,
-sem gastar uma validação no Gemini web. Avisos seguem como 'alertas automáticos' para o revisor."""
+"""Executa verificações locais determinísticas de conteúdo e estrutura antes da revisão externa."""
 from __future__ import annotations
 
 import re

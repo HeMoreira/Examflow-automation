@@ -1,4 +1,4 @@
-"""Executor: leva a prova do plano à publicação, retomando exatamente de onde parou."""
+"""Coordena planejamento, formulário, fila de questões, retomadas, pausas e resumo da execução."""
 from __future__ import annotations
 
 import sys
@@ -153,7 +153,7 @@ class Runner:
                 if out.values.get("status") == "ABORTED":
                     raise RunnerStop("Plano cancelado.")
                 n = len(self.d.db.questions(self.exam_id))
-                self.say(f"Plano pronto: {n} questões.")
+                self.say(f"\n[ETAPA CONCLUÍDA] Planejamento · {n} questões registradas no banco.")
                 return
             if out.kind == "PAUSED_TIME":
                 self._handle_timed(out, None)
@@ -260,7 +260,21 @@ class Runner:
             self.consecutive_human = 0
             self.err_counts.pop(qid, None)
             st = out.values.get("status") or self.d.db.question(self.exam_id, qid)["status"]
-            self.say(f"[{qid}] {st}")
+            qrow = self.d.db.question(self.exam_id, qid)
+            tema = (qrow.get("spec") or {}).get("tema", "tema não informado")
+            if st == "PUBLISHED":
+                self.say(f"\n[RESULTADO] {qid} · {tema}")
+                self.say("\tStatus: PUBLICADA no Google Forms")
+                self.say(f"\tConcluída em: {fmt_ts(qrow.get('updated'))}")
+                self.say(f"\tItens Forms: {', '.join(qrow.get('item_ids') or []) or 'não informado'}")
+                exam = self.d.db.exam(self.exam_id)
+                if exam.get("form_id"):
+                    self.say(f"\tFormulário: {form_url(exam['form_id'])}")
+                if qrow.get("notes"):
+                    self.say(f"\tObservações: {qrow['notes']}")
+            else:
+                self.say(f"\n[RESULTADO] {qid} · {tema}")
+                self.say(f"\tStatus: {st}")
             if st == "ABORTED":
                 raise RunnerStop("Execução interrompida pelo usuário.")
         elif out.kind == "PAUSED_TIME":

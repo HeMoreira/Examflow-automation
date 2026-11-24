@@ -1,4 +1,4 @@
-"""Linha de comando: python -m examflow <comando>."""
+"""CLI para executar e retomar provas, diagnosticar ambiente, autorizar serviços e resolver incidentes."""
 from __future__ import annotations
 
 import argparse

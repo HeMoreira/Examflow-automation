@@ -1,3 +1,4 @@
+"""Funções utilitárias para normalização, hashes, horários, formatação e espera."""
 from __future__ import annotations
 
 import hashlib

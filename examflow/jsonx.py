@@ -1,13 +1,4 @@
-"""Extração tolerante de JSON a partir de respostas de chats web.
-
-Problemas tratados sem gastar nenhuma chamada de API:
-  - texto/explicação antes e depois do JSON; várias cercas ``` (inclusive sem fechar ou com "json" colado);
-  - marcadores de início/fim faltando, sobrando ou trocados (``, ''', ~~~ ...);
-  - chave/colchete final faltando (resposta cortada) -> detecta e sinaliza `truncated`;
-  - vírgulas sobrando, aspas curvas, aspas simples, quebras de linha reais dentro de textos;
-  - mais de um objeto na resposta (escolhe o mais completo para as chaves esperadas).
-O que sobrar sem solução vai para o reparo por Gemini API e, por fim, para intervenção humana.
-"""
+"""Extrai, repara e concatena respostas JSON de chats em formatos tolerantes."""
 from __future__ import annotations
 
 import json

@@ -1,8 +1,4 @@
-"""Modelos e normalização permissiva de plano e questões.
-
-Os chats variam nomes de campos, acentos e formatos. Aqui tudo é convertido para um formato canônico
-antes de qualquer validação; o que não puder ser convertido vira uma lista de problemas legíveis.
-"""
+"""Normaliza formatos de plano e questão em estruturas canônicas e valida campos essenciais."""
 from __future__ import annotations
 
 import re

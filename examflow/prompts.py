@@ -1,4 +1,4 @@
-"""Montagem dos prompts a partir dos arquivos em prompts/ (edite-os livremente)."""
+"""Carrega e compõe prompts de planejamento, geração, revisão, reparo e resgate."""
 from __future__ import annotations
 
 import re

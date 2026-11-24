@@ -1,4 +1,4 @@
-"""Sanitização cosmética e composição de textos finais a partir de QuestionData."""
+"""Sanitiza questões e monta representações JSON/texto usadas na revisão e integração."""
 from __future__ import annotations
 
 import json

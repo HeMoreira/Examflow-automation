@@ -1,8 +1,4 @@
-"""Converte QuestionData em itens da Forms API (função pura, sem rede).
-
-A adaptação de apresentação é deliberadamente restrita a esta camada: o modelo
-QuestionData continua igual para planejamento, geração, revisão e persistência.
-"""
+"""Transforma questões canônicas em itens Google Forms e valida sua formatação localmente, sem rede."""
 from __future__ import annotations
 
 import copy

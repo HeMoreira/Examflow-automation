@@ -1,9 +1,4 @@
-"""Intervenção humana: incidentes persistentes, notificação, guia passo a passo e resolução.
-
-Fluxo: um nó do grafo detecta um problema que não se resolve sozinho -> abre um incidente (SQLite + pasta
-data/incidents/<id>/ com README, prompt e screenshot) -> o grafo pausa (interrupt do LangGraph) -> você resolve
-pelo terminal (modo interativo) ou depois com `python -m examflow resolve <id> --action ...` -> a execução retoma
-exatamente do ponto em que parou."""
+"""Cria incidentes com artefatos e guia de resolução, notifica e registra decisões humanas."""
 from __future__ import annotations
 
 import os

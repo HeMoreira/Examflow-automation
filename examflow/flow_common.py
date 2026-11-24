@@ -1,4 +1,4 @@
-"""Peças compartilhadas pelos grafos: dependências, conversão de exceções em pausa/retentativa/incidente."""
+"""Compartilha dependências e regras de pausa, retentativa, incidentes e assistência Gemini entre os grafos."""
 from __future__ import annotations
 
 import time

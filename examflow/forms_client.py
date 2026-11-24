@@ -1,5 +1,4 @@
-"""Cliente do Google Forms/Drive. A lógica de seções e posição é independente da rede (FormsBase),
-para ser testada com um Forms falso. A classe GoogleFormsClient só implementa chamadas HTTP."""
+"""Cliente e operações de alto nível para criar formulário, organizar seções e publicar itens no Google Forms."""
 from __future__ import annotations
 
 import re

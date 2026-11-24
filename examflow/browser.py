@@ -1,9 +1,4 @@
-"""Camada de navegador.
-
-Cada serviço (Claude, ChatGPT, Gemini) usa um Chrome REAL com perfil dedicado e porta de depuração própria.
-O Playwright apenas se anexa (connect_over_cdp) a esse Chrome. Vantagens: o Google não bloqueia o login (o Chrome
-não é lançado como "automatizado"), a sessão persiste entre execuções e cada conta fica isolada das demais
-(o equivalente prático da guia privativa). Cada pedido usa uma NOVA ABA que é fechada no fim."""
+"""Gerencia Chromes reais com perfis dedicados e automação Playwright conectada via CDP para os chats."""
 from __future__ import annotations
 
 import json

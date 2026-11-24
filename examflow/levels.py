@@ -1,7 +1,4 @@
-"""Níveis de prova (básico, intermediário...) e o prompt de plano de cada um.
-
-O mapa vive em config.yaml (`levels`). Cada nível aponta para o arquivo de prompt de plano, relativo a `prompts/`.
-Para liberar um nível novo basta criar o arquivo do prompt (a configuração já aponta para ele)."""
+"""Registra níveis de prova e associa cada nível às instruções de planejamento."""
 from __future__ import annotations
 
 from dataclasses import dataclass

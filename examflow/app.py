@@ -1,4 +1,4 @@
-"""Monta as dependências: modo real (Chrome + Gemini API + Google Forms) ou --dry-run (tudo simulado)."""
+"""Constrói dependências reais ou simuladas para os grafos e o executor."""
 from __future__ import annotations
 
 import shutil

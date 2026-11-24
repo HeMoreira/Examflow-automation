@@ -1,3 +1,4 @@
+"""Carrega YAML e ambiente, resolve caminhos e valida/identifica arquivos de prova."""
 from __future__ import annotations
 
 import os

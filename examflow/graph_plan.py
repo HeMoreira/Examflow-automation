@@ -1,6 +1,4 @@
-"""Grafo do plano: ask_plan (Claude) -> parse_plan -> persist_plan, com os mesmos mecanismos de pausa/incidente.
-
-O prompt do plano depende do nível da prova (levels em config.yaml): PromptStore.plan() escolhe o arquivo."""
+"""Grafo LangGraph que solicita, interpreta e persiste o plano de questões, incluindo retomada manual."""
 from __future__ import annotations
 
 import json

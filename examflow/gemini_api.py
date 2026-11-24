@@ -1,10 +1,4 @@
-"""Uso econômico da API gratuita do Gemini, só onde o código local não resolve:
-  - reparar JSON que o parser tolerante não conseguiu ler;
-  - ajustar a formatação de uma questão aprovada para o Forms;
-  - resgate: depois de reprovações seguidas do revisor, uma tentativa de reescrever a questão (se ainda houver cota).
-
-Economia: cache por hash do texto (sobrevive a reinícios), modelo mais barato primeiro, temperatura 0, saída JSON,
-entrada truncada e nenhuma chamada quando o caminho local resolve. Cota esgotada nunca trava o fluxo."""
+"""Usa Gemini API com cache e cotas para reparar JSON, ajustar Forms e tentar resgatar questões."""
 from __future__ import annotations
 
 import time

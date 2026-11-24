@@ -1,7 +1,4 @@
-"""Implementações simuladas para --dry-run e testes: nenhum navegador, nenhuma API, nenhum Google.
-
-Reproduzem de propósito os defeitos reais dos chats web (JSON sem cerca de fechamento, texto em volta, nomes de campos
-diferentes, revisor que reprova ou repete feedback) para exercitar toda a robustez do sistema."""
+"""Implementa chats, API e Forms simulados usados em dry-run e testes."""
 from __future__ import annotations
 
 import copy

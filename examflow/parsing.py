@@ -1,4 +1,4 @@
-"""Leitura das respostas dos chats (funções puras, sem rede): a questão e o veredito do revisor."""
+"""Interpreta questões e vereditos recebidos dos chats, convertendo-os em estruturas do fluxo."""
 from __future__ import annotations
 
 import re

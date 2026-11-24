@@ -1,16 +1,4 @@
-"""Grafo (LangGraph) do ciclo individual de cada questão.
-
-   ask_generate -> parse_question -> lint -> ask_validate -> parse_verdict -> format_forms -> publish
-        ^                |             |          ^  ^            |
-        |                v             v          |  |            v
-        +------------- revise <--------+----------|--|------------+      (feedback; limite de tentativas)
-                        |   |                     |  |
-                        |   +--> gemini_rescue ---+  +-- (resgate: 1 tentativa pela API Gemini após N reprovações
-                        v                                 seguidas do revisor; o resultado volta ao revisor)
-                     escalate -> (incidente LOOP_EXCEEDED)
-
-Qualquer nó pode desviar para human_gate (pausa com interrupt) -> apply_resolution -> nó de destino.
-Falhas por tempo/cota levantam PauseUntil: o checkpoint fica antes do nó e a execução retoma sozinha."""
+"""Grafo LangGraph do ciclo de questão: gerar, normalizar, validar, revisar, corrigir e publicar."""
 from __future__ import annotations
 
 import sqlite3
@@ -103,6 +91,7 @@ def build_question_graph(d: Deps, checkpoint_path: str):
     # ------------------------------------------------------------------ nós
     def ask_generate(s: QState) -> dict:
         qid, attempt = s["qid"], int(s.get("attempt", 0))
+        _say(d, s, "gen", f"geração da questão iniciada (tentativa {attempt + 1})")
         base = d.prompts.question(s["tipo"], s["materia_nivel"], s["spec"], s.get("obs_redacao", ""))
         fb, kind = s.get("feedback"), s.get("fb_kind")
         if fb and kind == "format":
@@ -145,18 +134,22 @@ def build_question_graph(d: Deps, checkpoint_path: str):
                                         {"node": "parse_question"}, raw_text=raw)
             return {"incident_id": inc, "back_to": "parse_question", "retry_node": None}
         q, _ = sanitize_question(q)
+        _say(d, s, "parse", "resposta interpretada e normalizada")
         return {**CLEAN_OK, "question": q.model_dump(), "format_retries": 0}
 
     def lint(s: QState) -> dict:
         r = lint_question(_question(s))
         alerts = list(r.warnings)
         if r.errors:
+            _say(d, s, "lint", "questão reprovada nas verificações locais; feedback enviado para correção")
             _log(d, s, "lint", "reprovada no lint local: " + " | ".join(r.errors)[:300])
             return {"lint_failed": True, "feedback": r.feedback(), "fb_kind": "lint", "alerts": alerts,
                     "feedback_log": [*(s.get("feedback_log") or []), r.feedback()]}
+        _say(d, s, "lint", "verificações locais concluídas" + (f" · {len(alerts)} aviso(s)" if alerts else " · sem alertas"))
         return {"lint_failed": False, "alerts": alerts}
 
     def ask_validate(s: QState) -> dict:
+        _say(d, s, "review", "revisão pelo Gemini web iniciada")
         prompt = d.prompts.validator(s["tipo"], s["materia_nivel"], s["spec"], s.get("alerts", []),
                                      render_for_review(_question(s)))
         key = f"{s['qid']}:val{s.get('attempt', 0)}{'r' if s.get('rescued') else ''}"
@@ -183,8 +176,10 @@ def build_question_graph(d: Deps, checkpoint_path: str):
         approved, fb = judge_verdict(verdict)
         if approved:
             n = len(verdict["problemas"])
+            _say(d, s, "review", "questão APROVADA pelo revisor" + (f" · {n} ressalva(s) baixa(s)" if n else ""))
             _log(d, s, "review", "aprovada pelo revisor" + (f" (ressalvas baixas: {n})" if n else ""))
             return {**CLEAN_OK, "verdict": verdict, "approved": True, "verdict_retries": 0}
+        _say(d, s, "review", "questão REPROVADA pelo revisor · correções necessárias; voltando à geração")
         _log(d, s, "review", "reprovada pelo revisor: " + truncate(fb, 240))
         return {**CLEAN_OK, "verdict": verdict, "approved": False, "feedback": fb, "fb_kind": "review",
                 "verdict_retries": 0, "review_rejections": int(s.get("review_rejections", 0)) + 1,
@@ -242,6 +237,7 @@ def build_question_graph(d: Deps, checkpoint_path: str):
 
     def escalate(s: QState) -> dict:
         reason = s.get("escalate_reason") or "limite de revisões"
+        _say(d, s, "review", f"ciclo de revisão encerrado sem aprovação ({reason}); questão encaminhada para decisão humana")
         q = _question(s)
         d.db.update_question(s["exam_id"], s["qid"], status="NEEDS_REVIEW", final=q.model_dump(),
                              notes=f"{reason}. Último feedback: {truncate(s.get('feedback') or '', 300)}")
@@ -255,6 +251,7 @@ def build_question_graph(d: Deps, checkpoint_path: str):
         return {"status": "NEEDS_REVIEW", "incident_id": None}
 
     def format_forms(s: QState) -> dict:
+        _say(d, s, "forms", "preparando questão para o Google Forms")
         q, _ = sanitize_question(_question(s))
         items = items_for(q, s["qid"])
         errs = forms_lint(items)
@@ -276,6 +273,7 @@ def build_question_graph(d: Deps, checkpoint_path: str):
         return {**CLEAN_OK, "items": items, "question": q.model_dump()}
 
     def publish(s: QState) -> dict:
+        _say(d, s, "publish", "publicação no Google Forms iniciada")
         exam = d.db.exam(s["exam_id"])
         sections = (exam["meta"] or {}).get("sections") or []
         try:
@@ -297,6 +295,7 @@ def build_question_graph(d: Deps, checkpoint_path: str):
         notes = "; ".join([*res.warnings, *([RESCUE_NOTE] if s.get("rescued") else [])])
         d.db.update_question(s["exam_id"], s["qid"], status="PUBLISHED", final=s["question"], item_ids=res.item_ids,
                              notes=notes or None, resume_at=None, blocked_by=None)
+        _say(d, s, "publish", f"publicação concluída · {len(res.item_ids)} item(ns) criado(s)")
         _log(d, s, "publish", f"publicada no Forms ({len(res.item_ids)} item(ns))" + (f" — {notes}" if notes else ""))
         return {**CLEAN_OK, "status": "PUBLISHED"}
 

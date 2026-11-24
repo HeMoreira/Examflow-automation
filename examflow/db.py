@@ -1,4 +1,4 @@
-"""Estado de domínio em SQLite (o checkpoint do LangGraph fica em outro arquivo)."""
+"""Persistência SQLite do estado da prova, questões, incidentes, cache, cotas, eventos e uso da API."""
 from __future__ import annotations
 
 import json
