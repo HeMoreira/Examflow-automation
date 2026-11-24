@@ -1,19 +1,18 @@
 """Executor: leva a prova do plano à publicação, retomando exatamente de onde parou."""
 from __future__ import annotations
 
-import json
 import sys
-import time
 from dataclasses import dataclass, field
 
 from langgraph.types import Command
 
-from .errors import FormsAuthError, FormsRejected, FormsTransient, PauseUntil
+from .config import exam_slug
+from .errors import ConfigError, FormsAuthError, FormsRejected, FormsTransient, PauseUntil
 from .flow_common import Deps
 from .forms_client import form_url
 from .graph_plan import build_plan_graph
 from .graph_question import build_question_graph
-from .util import fmt_ts, now, slugify, truncate
+from .util import fmt_int, fmt_ts, now, truncate
 
 
 class RunnerStop(Exception):
@@ -33,19 +32,15 @@ class Outcome:
 
 class Runner:
     def __init__(self, d: Deps, exam_cfg: dict, wait: bool = True, limit: int | None = None,
-                 only: set[str] | None = None, out=sys.stdout):
+                 only: set[str] | None = None, out=None):
         self.d, self.exam_cfg, self.wait, self.limit, self.only = d, exam_cfg, wait, limit, only
-        self.out = out
-        self.slug = slugify(exam_cfg.get("slug") or exam_cfg["nome"])
+        self.out = out or sys.stdout  # resolvido na hora: o stdout pode ter sido trocado depois do import
+        d.echo = self.say             # feedback do grafo (uso da API Gemini etc.) vai para o mesmo terminal
+        self.slug = exam_slug(exam_cfg)
         meta = {"materia": exam_cfg["materia"], "nivel": exam_cfg["nivel"], "observacoes": exam_cfg.get("observacoes", {})}
-        old = {}
-        try:
-            row = d.db.q("SELECT meta FROM exams WHERE slug=?", (self.slug,))
-            old = json.loads(row[0]["meta"]) if row else {}
-        except Exception:  # noqa: BLE001
-            old = {}
-        meta = {**old, **meta}
-        self.exam_id = d.db.upsert_exam(self.slug, exam_cfg["nome"], meta)
+        known = d.db.exam_id_by_slug(self.slug)
+        old = d.db.exam(known)["meta"] if known else {}
+        self.exam_id = d.db.upsert_exam(self.slug, exam_cfg["nome"], {**old, **meta})
         ck = d.cfg.data_dir
         self.qgraph = build_question_graph(d, str(ck / "checkpoints_questions.db"))
         self.pgraph = build_plan_graph(d, str(ck / "checkpoints_plan.db"))
@@ -105,7 +100,7 @@ class Runner:
         pat = self.d.cfg.get("forms.name_pattern", "{nome}")
         return pat.format(nome=self.exam_cfg["nome"], materia=self.exam_cfg["materia"], nivel=self.exam_cfg["nivel"])
 
-    def ensure_form(self, exam_id: int | None = None) -> str:
+    def ensure_form(self) -> str:
         exam = self.d.db.exam(self.exam_id)
         if exam.get("form_id"):
             return exam["form_id"]
@@ -147,7 +142,11 @@ class Runner:
         exam = self.d.db.exam(self.exam_id)
         if exam["plan_status"] == "DONE":
             return
-        self.say("Gerando o plano (Claude)…")
+        try:  # o prompt do nível precisa existir ANTES de abrir qualquer navegador
+            self.d.prompts.check_plan(self.exam_cfg)
+        except ConfigError as e:
+            raise RunnerStop(str(e)) from e
+        self.say(f"Gerando o plano (Claude, nível {self.exam_cfg['nivel']})…")
         while True:
             out = self.advance(self.pgraph, f"plan:{self.exam_id}", {"exam_id": self.exam_id, "exam": self.exam_cfg})
             if out.kind == "DONE":
@@ -217,6 +216,23 @@ class Runner:
             self.d.db.update_question(self.exam_id, q["qid"], status="SKIPPED", incident_id=None)
         return True
 
+    def _settle_service_down(self, q: dict) -> bool:
+        """Questão parada por SERVICE_DOWN cujo incidente já foi resolvido: aplica a decisão. True se tratou a questão."""
+        if q["status"] != "PAUSED_HUMAN" or not q.get("incident_id"):
+            return False
+        inc = self.d.db.incident(q["incident_id"])
+        if inc["kind"] != "SERVICE_DOWN" or inc["status"] != "RESOLVED":
+            return False
+        act = (inc["resolution"] or {}).get("action")
+        self.err_counts.pop(q["qid"], None)
+        if act == "abort":
+            raise RunnerStop("Execução interrompida pelo usuário.")
+        if act == "skip":
+            self.d.db.update_question(self.exam_id, q["qid"], status="SKIPPED")
+        else:
+            self.d.db.update_question(self.exam_id, q["qid"], status="PENDING", incident_id=None)
+        return True
+
     def _runnable(self) -> list[dict]:
         rows = self.d.db.questions(self.exam_id)
         out = []
@@ -226,12 +242,10 @@ class Runner:
             if q["qid"] in self.deferred:
                 continue
             st = q["status"]
-            if st in ("PENDING", "RUNNING"):
+            if st in ("PENDING", "RUNNING", "PAUSED_HUMAN"):  # PAUSED_HUMAN: advance() retoma se o incidente foi resolvido
                 out.append(q)
             elif st == "PAUSED_TIME" and (q.get("resume_at") or 0) <= now():
                 out.append(q)
-            elif st == "PAUSED_HUMAN":
-                out.append(q)  # advance() decide: retoma se o incidente foi resolvido, senão volta a pausar
             elif st == "NEEDS_REVIEW" and q.get("incident_id"):
                 inc = self.d.db.incident(q["incident_id"])
                 if inc["status"] == "RESOLVED":
@@ -279,6 +293,8 @@ class Runner:
         try:
             self.ensure_plan()
             self._setup_form()
+            if hasattr(self.d.gemini, "status_line"):
+                self.say(self.d.gemini.status_line())
             done = 0
             while True:
                 cand = self._runnable()
@@ -294,18 +310,8 @@ class Runner:
                 if q["status"] == "NEEDS_REVIEW":
                     self._review_resolution(q)
                     continue
-                if q["status"] == "PAUSED_HUMAN" and q.get("incident_id"):
-                    inc = self.d.db.incident(q["incident_id"])
-                    if inc["kind"] == "SERVICE_DOWN" and inc["status"] == "RESOLVED":
-                        act = (inc["resolution"] or {}).get("action")
-                        self.err_counts.pop(q["qid"], None)
-                        if act == "skip":
-                            self.d.db.update_question(self.exam_id, q["qid"], status="SKIPPED")
-                            continue
-                        if act == "abort":
-                            raise RunnerStop("Execução interrompida pelo usuário.")
-                        self.d.db.update_question(self.exam_id, q["qid"], status="PENDING", incident_id=None)
-                        continue
+                if self._settle_service_down(q):
+                    continue
                 self.say(f"[{q['qid']}] {q['section']} · {q['tipo']}")
                 out = self._run_one(q)
                 if out.kind == "DONE":
@@ -320,6 +326,18 @@ class Runner:
             self.d.chats.close_all()
         return self.summary()
 
+    def _say_gemini_usage(self, saved: int) -> None:
+        """Uso da API Gemini nesta execução (chamadas, cache, tokens) e quantas questões o resgate salvou."""
+        session = getattr(self.d.gemini, "session", None) or {}
+        names = {"repair": "reparo de JSON", "formsfix": "ajuste p/ Forms", "rescue": "resgate"}
+        parts = [f"{names.get(k, k)}: {v['calls']} chamada(s)" + (f" + {v['cached']} em cache" if v["cached"] else "")
+                 + f", {fmt_int(v['tokens'])} tokens" for k, v in session.items()]
+        if parts or saved:
+            self.say("API Gemini nesta execução → " + (" | ".join(parts) or "sem chamadas")
+                     + f" | questões salvas pelo resgate: {saved}")
+        if hasattr(self.d.gemini, "today_line"):
+            self.say(f"API Gemini {self.d.gemini.today_line()}")
+
     def summary(self) -> dict:
         rows = self.d.db.questions(self.exam_id)
         counts: dict[str, int] = {}
@@ -331,6 +349,8 @@ class Runner:
              "incidentes_abertos": [i["id"] for i in self.d.db.incidents(True)]}
         self.say("\n=== Resumo ===")
         self.say(f"Questões: {s['total']}  " + "  ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+        saved = sum(1 for r in rows if r["status"] == "PUBLISHED" and "API Gemini" in (r.get("notes") or ""))
+        self._say_gemini_usage(saved)
         if s["formulario"]:
             self.say(f"Formulário: {s['formulario']}")
         if s["incidentes_abertos"]:

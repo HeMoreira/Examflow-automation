@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 
-from .models import QuestionData, TIPO_NOME
+from .models import TIPO_NOME, QuestionData, question_fields
 
 _LABEL = re.compile(
     r"^\s*(?:ENUNCIADO|EXPLICA[ÇC][ÃA]O|ALTERNATIVAS?|AFIRMA[ÇC][ÃA]O(?:\s+(?:VERDADEIRA|FALSA))?|PARES|ELEMENTOS)\s*:\s*",
@@ -91,17 +91,12 @@ def sanitize_question(q: QuestionData) -> tuple[QuestionData, list[str]]:
     return QuestionData(**cleaned), notes
 
 
-def enunciado_text(q: QuestionData) -> str:
-    return f"{q.enunciado_contexto.strip()}\n\n{q.enunciado_instrucao.strip()}"
-
-
-def explicacao_text(q: QuestionData) -> str:
-    parts = [q.explicacao_corpo1.strip(), q.explicacao_corpo2.strip()]
-    return "\n\n".join(p for p in parts if p)
-
-
-def to_json(q: QuestionData) -> str:
-    return json.dumps(q.model_dump(exclude_none=True), ensure_ascii=False, indent=2)
+def to_json(q: QuestionData, compact: bool = False) -> str:
+    """JSON da questão. `compact` mantém só os campos do tipo (sem as listas vazias dos outros tipos)."""
+    data = q.model_dump(exclude_none=True)
+    if compact:
+        data = {k: v for k, v in data.items() if k in question_fields(q.tipo)}
+    return json.dumps(data, ensure_ascii=False, indent=2)
 
 
 def render_for_review(q: QuestionData) -> str:

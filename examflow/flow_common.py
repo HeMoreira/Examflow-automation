@@ -8,11 +8,11 @@ from typing import Any, Callable
 from langgraph.types import interrupt
 
 from .db import DB
-from .errors import (CaptchaDetected, LoginRequired, PauseUntil, ResponseTimeout, SelectorFailed, WebError,
-                     WebLimitReached)
+from .errors import (CaptchaDetected, GeminiError, LoginRequired, PauseUntil, ResponseTimeout, SelectorFailed,
+                     WebError, WebLimitReached)
 from .human import Human
 from .prompts import PromptStore
-from .util import now
+from .util import fmt_int, now
 
 
 @dataclass
@@ -27,11 +27,53 @@ class Deps:
     sleeper: Callable[[float], None] = time.sleep
     dry_run: bool = False
     extra: dict = field(default_factory=dict)
+    echo: Callable[[str], None] = print   # linha de feedback no terminal (o Runner troca pelo seu `say`)
 
 
 _KIND = {LoginRequired: "LOGIN_REQUIRED", CaptchaDetected: "CAPTCHA", SelectorFailed: "SELECTOR_FAILED",
          ResponseTimeout: "RESPONSE_TIMEOUT"}
 _AUTO_RETRY = (SelectorFailed, ResponseTimeout)  # podem se resolver sozinhos (página não carregou, resposta lenta)
+
+
+def ensure_service_free(deps: Deps, service: str, label: str) -> None:
+    """Pausa por tempo (PauseUntil) se o site ainda estiver em período de limite de uso."""
+    until = deps.db.service_blocked_until(service)
+    if until > now():
+        raise PauseUntil(until, f"limite do {label} ainda ativo", service)
+
+
+def gemini_assist(deps: Deps, state: dict, what: str, call: Callable[..., str], *args: Any) -> str | None:
+    """Chama uma tarefa auxiliar da API Gemini (reparo, ajuste, resgate). Devolve o texto, ou None quando a API não
+    pode ajudar agora (não configurada, cota esgotada ou erro): o fluxo segue pelo caminho sem API, nunca trava."""
+    qid, who = state.get("qid"), f"[{state.get('qid')}] " if state.get("qid") else ""
+    if not deps.gemini.configured:
+        deps.echo(f"{who}API Gemini não usada ({what}): GEMINI_API_KEY não definida no .env.")
+        return None
+    try:
+        out = call(*args)
+    except PauseUntil as p:
+        msg = f"{what} por API adiado ({p.reason})"
+        deps.db.log(state.get("exam_id"), qid, "quota", msg)
+        deps.echo(f"{who}API Gemini: {msg}")
+        return None
+    except GeminiError as e:
+        deps.db.log(state.get("exam_id"), qid, "warn", f"API Gemini indisponível para {what}: {e}")
+        deps.echo(f"{who}API Gemini indisponível para {what}: {e}")
+        return None
+    deps.echo(f"{who}{usage_line(deps.gemini, what)}")
+    return out
+
+
+def usage_line(gemini, what: str) -> str:
+    """'API Gemini · resgate · modelo · N tokens (entrada + saída) · hoje: ...' para a última chamada."""
+    u = getattr(gemini, "last_usage", None) or {}
+    if u.get("cached"):
+        gasto = "resposta em cache, 0 tokens"
+    else:
+        gasto = (f"{fmt_int(u.get('total', 0))} tokens (entrada {fmt_int(u.get('prompt', 0))} "
+                 f"+ saída {fmt_int(u.get('output', 0))})")
+    today = gemini.today_line() if hasattr(gemini, "today_line") else ""
+    return f"API Gemini · {what} · {u.get('model', '?')} · {gasto}" + (f" · {today}" if today else "")
 
 
 def web_failure(deps: Deps, state: dict, node: str, exc: WebError, service: str, key: str,

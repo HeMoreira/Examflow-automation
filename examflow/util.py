@@ -13,6 +13,11 @@ def now() -> float:
     return time.time()
 
 
+def fmt_int(n: int) -> str:
+    """12345 -> '12.345' (separador de milhar em português)."""
+    return f"{int(n):,}".replace(",", ".")
+
+
 def fmt_ts(ts: float | None) -> str:
     if not ts:
         return "-"

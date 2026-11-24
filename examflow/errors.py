@@ -6,6 +6,10 @@ class ExamflowError(Exception):
     pass
 
 
+class ConfigError(ExamflowError):
+    """Configuração ou arquivo de prompt ausente/inválido (nível desconhecido, prompt de plano que não existe...)."""
+
+
 class PauseUntil(ExamflowError):
     """Pausa por tempo (cota/limite). O item retoma sozinho quando `resume_at` (epoch) passar."""
 

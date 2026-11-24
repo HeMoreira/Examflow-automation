@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS cache(key TEXT PRIMARY KEY, value TEXT, created REAL)
 CREATE TABLE IF NOT EXISTS quota(model TEXT, day TEXT, count INTEGER DEFAULT 0, PRIMARY KEY(model, day));
 CREATE TABLE IF NOT EXISTS quota_block(model TEXT PRIMARY KEY, until REAL, reason TEXT);
 CREATE TABLE IF NOT EXISTS minute_log(model TEXT, ts REAL);
+CREATE TABLE IF NOT EXISTS token_usage(model TEXT, day TEXT, prompt INTEGER DEFAULT 0, output INTEGER DEFAULT 0,
+  total INTEGER DEFAULT 0, PRIMARY KEY(model, day));
 CREATE TABLE IF NOT EXISTS service_block(service TEXT PRIMARY KEY, until REAL, reason TEXT);
 CREATE TABLE IF NOT EXISTS events(
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, exam_id INTEGER, qid TEXT, level TEXT, msg TEXT);
@@ -62,6 +64,10 @@ class DB:
             (slug, name, json.dumps(meta, ensure_ascii=False), now()),
         )
         return int(cur.lastrowid)
+
+    def exam_id_by_slug(self, slug: str) -> int | None:
+        row = self.q("SELECT id FROM exams WHERE slug=?", (slug,))
+        return int(row[0]["id"]) if row else None
 
     def exam(self, exam_id: int) -> dict:
         r = self.q("SELECT * FROM exams WHERE id=?", (exam_id,))[0]
@@ -170,6 +176,17 @@ class DB:
         self.x("INSERT INTO quota(model,day,count) VALUES(?,?,1) ON CONFLICT(model,day) DO UPDATE SET count=count+1",
                (model, day))
         self.x("INSERT INTO minute_log(model,ts) VALUES(?,?)", (model, now()))
+
+    def tokens_add(self, model: str, day: str, prompt: int, output: int, total: int) -> None:
+        self.x("INSERT INTO token_usage(model,day,prompt,output,total) VALUES(?,?,?,?,?) ON CONFLICT(model,day) DO UPDATE "
+               "SET prompt=prompt+excluded.prompt, output=output+excluded.output, total=total+excluded.total",
+               (model, day, prompt, output, total))
+
+    def usage_today(self, day: str) -> tuple[int, int]:
+        """(chamadas, tokens) gastos hoje na API Gemini, somando todos os modelos."""
+        calls = self.q("SELECT SUM(count) AS n FROM quota WHERE day=?", (day,))[0]["n"] or 0
+        tokens = self.q("SELECT SUM(total) AS n FROM token_usage WHERE day=?", (day,))[0]["n"] or 0
+        return int(calls), int(tokens)
 
     def minute_hits(self, model: str, since: float) -> list[float]:
         return [r["ts"] for r in self.q("SELECT ts FROM minute_log WHERE model=? AND ts>=? ORDER BY ts", (model, since))]

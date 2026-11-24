@@ -1,23 +1,25 @@
-"""Grafo do plano: ask_plan (Claude) -> parse_plan -> persist_plan, com os mesmos mecanismos de pausa/incidente."""
+"""Grafo do plano: ask_plan (Claude) -> parse_plan -> persist_plan, com os mesmos mecanismos de pausa/incidente.
+
+O prompt do plano depende do nível da prova (levels em config.yaml): PromptStore.plan() escolhe o arquivo."""
 from __future__ import annotations
- 
+
 import json
 import re
 import sqlite3
 from typing import TypedDict
- 
+
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
- 
-from .errors import GeminiError, PauseUntil, WebError, WebLimitReached
-from .flow_common import CLEAN_OK, Deps, human_gate, route, web_failure
+
+from .errors import WebError, WebLimitReached
+from .flow_common import CLEAN_OK, Deps, ensure_service_free, gemini_assist, human_gate, route, web_failure
 from .jsonx import JSONExtractError, join_continuation, loads_lenient
 from .models import flatten_plan, parse_plan
-from .util import now
- 
+
 SENTINEL = re.compile(r'"fim_do_plano"\s*:\s*true', re.I)
- 
- 
+PLAN_KEYS = ("secoes", "sections")
+
+
 class PState(TypedDict, total=False):
     exam_id: int
     exam: dict
@@ -32,16 +34,15 @@ class PState(TypedDict, total=False):
     next_node: str | None
     status: str
     qid: str | None
- 
- 
+
+
 def build_plan_graph(d: Deps, checkpoint_path: str):
     max_cont = int(d.cfg.get("flow.plan_max_continuations", 0))  # 0 = continuação é manual (poupa a cota do Claude)
- 
+    max_chars = int(d.cfg.get("gemini.max_input_chars", 30000))
+
     def ask_plan(s: PState) -> dict:
         prompt = d.prompts.plan(s["exam"])
-        until = d.db.service_blocked_until("claude")
-        if until > now():
-            raise PauseUntil(until, "limite do Claude ainda ativo", "claude")
+        ensure_service_free(d, "claude", "Claude")
         key = "plan"
         try:
             raw, _ = d.chats.ask("claude", key, prompt)
@@ -61,25 +62,24 @@ def build_plan_graph(d: Deps, checkpoint_path: str):
                                         prompt_text=prompt, shot=getattr(e, "shot", None))
             return {"incident_id": inc, "back_to": "ask_plan", "retry_node": None}
         return {**CLEAN_OK, "raw": raw, "soft_retries": {}}
- 
+
     def parse_plan_node(s: PState) -> dict:
         raw = s["raw"]
         parsed, problems = None, []
         try:
-            res = loads_lenient(raw, "object", ("secoes", "sections"))
-            parsed = parse_plan(res.obj)
+            parsed = parse_plan(loads_lenient(raw, "object", PLAN_KEYS).obj)
             problems = parsed["errors"]
         except JSONExtractError as e:
             problems = [str(e)]
-        if (parsed is None or problems) and d.gemini.configured and len(raw) <= int(d.cfg.get("gemini.max_input_chars", 30000)):
-            try:
-                fixed = d.gemini.repair_json(raw, None, problems)
-                res = loads_lenient(fixed, "object", ("secoes", "sections"))
-                p2 = parse_plan(res.obj)
-                if not p2["errors"]:
+        if (parsed is None or problems) and len(raw) <= max_chars:
+            fixed = gemini_assist(d, s, "reparo do plano", d.gemini.repair_json, raw, None, problems)
+            if fixed is not None:
+                try:
+                    p2 = parse_plan(loads_lenient(fixed, "object", PLAN_KEYS).obj)
+                except JSONExtractError:
+                    p2 = None
+                if p2 is not None and not p2["errors"]:
                     parsed, problems = p2, []
-            except (PauseUntil, GeminiError, JSONExtractError):
-                pass
         if parsed is None or problems:
             inc = d.human.open_incident(s["exam_id"], None, "PLAN_INVALID", "claude", "; ".join(problems)[:500],
                                         {"node": "parse_plan"}, raw_text=raw)
@@ -91,7 +91,7 @@ def build_plan_graph(d: Deps, checkpoint_path: str):
                 f"em {len(parsed['sections'])} seções)", {"node": "parse_plan"}, raw_text=raw)
             return {"incident_id": inc, "back_to": "parse_plan", "parsed": parsed}
         return {**CLEAN_OK, "parsed": parsed}
- 
+
     def persist_plan(s: PState) -> dict:
         parsed = s["parsed"]
         items = flatten_plan(parsed)
@@ -109,7 +109,7 @@ def build_plan_graph(d: Deps, checkpoint_path: str):
         d.chats.release("claude", "plan")
         d.db.log(s["exam_id"], None, "plan", f"plano salvo: {len(items)} questões em {len(parsed['sections'])} seções")
         return {"status": "DONE"}
- 
+
     def apply_resolution(s: PState) -> dict:
         res = s.get("resolution") or {"action": "retry"}
         a = res["action"]
@@ -133,7 +133,7 @@ def build_plan_graph(d: Deps, checkpoint_path: str):
             d.chats.release("claude", "plan")
             upd["next_node"] = "ask_plan"
         return upd
- 
+
     g = StateGraph(PState)
     for name, fn in (("ask_plan", ask_plan), ("parse_plan", parse_plan_node), ("persist_plan", persist_plan),
                      ("human_gate", human_gate), ("apply_resolution", apply_resolution)):
@@ -147,6 +147,6 @@ def build_plan_graph(d: Deps, checkpoint_path: str):
     g.add_edge("human_gate", "apply_resolution")
     g.add_conditional_edges("apply_resolution", lambda s: s["next_node"],
                             {"ask_plan": "ask_plan", "parse_plan": "parse_plan", "persist_plan": "persist_plan",
-                                "human_gate": "human_gate", "end": END})
+                             "human_gate": "human_gate", "end": END})
     conn = sqlite3.connect(checkpoint_path, check_same_thread=False)
     return g.compile(checkpointer=SqliteSaver(conn))

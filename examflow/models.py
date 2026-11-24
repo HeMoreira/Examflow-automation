@@ -377,6 +377,21 @@ def normalize_question(obj: Any, tipo: str) -> QuestionData:
     return q
 
 
+_TYPE_FIELDS = {
+    "multipla_escolha": ("alternativa_correta", "alternativas_incorretas"),
+    "selecao_multipla": ("afirmacoes_corretas", "afirmacoes_incorretas"),
+    "relacionar_colunas": ("pares",),
+    "ordenar_elementos": ("elementos",),
+    "verdadeiro_falso": ("afirmacao_verdadeira", "afirmacao_falsa"),
+}
+
+
+def question_fields(tipo: str) -> tuple[str, ...]:
+    """Campos de QuestionData que existem para o tipo, na ordem do esquema."""
+    return ("tipo", "enunciado_contexto", "enunciado_instrucao", *_TYPE_FIELDS[tipo],
+            "explicacao_corpo1", "explicacao_corpo2")
+
+
 def question_schema_example(tipo: str) -> str:
     base = ('"tipo": "%s", "enunciado_contexto": "...", "enunciado_instrucao": "... ***destaque*** ...", ' % tipo)
     tail = ', "explicacao_corpo1": "...", "explicacao_corpo2": "..."'

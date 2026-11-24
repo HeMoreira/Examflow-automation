@@ -1,18 +1,19 @@
 """Implementações simuladas para --dry-run e testes: nenhum navegador, nenhuma API, nenhum Google.
- 
+
 Reproduzem de propósito os defeitos reais dos chats web (JSON sem cerca de fechamento, texto em volta, nomes de campos
 diferentes, revisor que reprova ou repete feedback) para exercitar toda a robustez do sistema."""
 from __future__ import annotations
- 
+
 import copy
 import json
 import re
 from pathlib import Path
- 
-from .errors import FormsRejected
+
+from .errors import FormsRejected, SelectorFailed
+from .util import fmt_int
 from .forms_client import FormsBase
 from .jsonx import JSONExtractError, loads_lenient
- 
+
 # ----------------------------------------------------------------------------------------------
 # Conteúdo de exemplo (válido para o lint)
 # ----------------------------------------------------------------------------------------------
@@ -20,8 +21,8 @@ EXPL = {"explicacao_corpo1": "A informação correta é a descrita pela primeira
                              "Trocar os termos confundíveis muda o comportamento do navegador. "
                              "Por isso vale conferir cada detalhe antes de decidir.",
         "explicacao_corpo2": "Pense nisso como uma regra de trânsito: cada sinal tem um significado preciso."}
- 
- 
+
+
 def sample_question(tipo: str, tag: str = "") -> dict:
     base = {"tipo": tipo, "enunciado_contexto": f"Páginas HTML bem formadas são interpretadas de forma previsível pelos navegadores. {tag}".strip(),
             **EXPL}
@@ -52,15 +53,15 @@ def sample_question(tipo: str, tag: str = "") -> dict:
                     afirmacao_verdadeira="O atributo alt de uma imagem fornece um texto alternativo exibido quando o arquivo não carrega e lido por leitores de tela para descrever o conteúdo visual ao usuário.",
                     afirmacao_falsa="O atributo alt de uma imagem fornece um texto alternativo exibido quando o arquivo não carrega e ignorado por leitores de tela, que descrevem o conteúdo visual por conta própria ao usuário.")
     return base
- 
- 
+
+
 def bad_question(tipo: str) -> dict:
     """Viola o lint: apenas um destaque no segundo parágrafo."""
     q = sample_question(tipo)
     q["enunciado_instrucao"] = re.sub(r"\*\*\*(.+?)\*\*\*", r"\1", q["enunciado_instrucao"], count=1)
     return q
- 
- 
+
+
 def wrap(obj: dict, style: str) -> str:
     js = json.dumps(obj, ensure_ascii=False, indent=2)
     if style == "clean":
@@ -80,8 +81,8 @@ def wrap(obj: dict, style: str) -> str:
         o["explicacao"] = o.pop("explicacao_corpo1") + "\n\n" + o.pop("explicacao_corpo2")
         return f"```json\n{json.dumps(o, ensure_ascii=False)}\n```"
     return js
- 
- 
+
+
 PLAN = {
     "competencia": "Usar HTML com autonomia para estruturar páginas simples e ampliar o conhecimento com a documentação.",
     "visao_geral": {"secoes": ["Estrutura do documento", "Texto, links e imagens"], "total_questoes": 6,
@@ -101,11 +102,11 @@ PLAN = {
          "fora_do_escopo": [], "lacunas_auditoria": []}],
     "auditoria_global": "ok", "observacoes_redacao": "Não repetir 'no HTML' nos enunciados.", "fim_do_plano": True,
 }
- 
- 
+
+
 class FakeChats:
     """Simula Claude (plano), ChatGPT (criação) e Gemini web (revisão)."""
- 
+
     def __init__(self, scenario: dict | None = None, plan_style: str = "unclosed"):
         # scenario[qid] = {"gen": [estilos por tentativa], "bad_first": bool, "reject": n|'always'}
         self.scenario = scenario if scenario is not None else {}
@@ -116,10 +117,14 @@ class FakeChats:
         self.open_keys: set[tuple[str, str]] = set()
         self.fail_next: dict[str, list] = {}  # service -> [exceções a levantar nas próximas chamadas]
         self.plan_chunks: list[str] | None = None
- 
+        self.held: set[tuple[str, str]] = set()
+        self.reread_text: str | None = None
+        self.prompts_sent: list[tuple[str, str, str]] = []  # (serviço, chave, prompt): para conferir qual prompt foi usado
+
     # ----- interface
     def ask(self, service: str, key: str, prompt: str, url: str | None = None):
         self.calls.append((service, key))
+        self.prompts_sent.append((service, key, prompt))
         q = self.fail_next.get(service)
         if q:
             exc = q.pop(0)
@@ -133,31 +138,30 @@ class FakeChats:
         if service == "gemini":
             return self._val(key, prompt), "https://gemini.google.com/app/x"
         raise KeyError(service)
- 
+
     def close(self, service: str, key: str) -> None:
         self.open_keys.discard((service, key))
- 
+
     def hold(self, service: str, key: str) -> None:
-        self.held = getattr(self, "held", set()) | {(service, key)}
- 
+        self.held.add((service, key))
+
     def release(self, service: str, key: str) -> None:
-        self.held = getattr(self, "held", set()) - {(service, key)}
+        self.held.discard((service, key))
         self.close(service, key)
- 
+
     def read_last(self, service: str, key: str) -> str:
-        if getattr(self, "reread_text", None) is None:
-            from .errors import SelectorFailed
+        if self.reread_text is None:
             raise SelectorFailed("sem conversa aberta", service)
         return self.reread_text
- 
+
     def close_key(self, key: str) -> None:
         for sk in list(self.open_keys):
             if sk[1] == key or sk[1].startswith(key + ":"):
                 self.open_keys.discard(sk)
- 
+
     def close_all(self) -> None:
         self.open_keys.clear()
- 
+
     # ----- comportamento
     def _plan(self, prompt: str) -> str:
         if self.plan_chunks is not None:
@@ -165,7 +169,7 @@ class FakeChats:
         return wrap(PLAN, self.plan_style) if self.plan_style != "unclosed" else \
             "Aqui está o plano:\n```json\n" + json.dumps(PLAN, ensure_ascii=False)
         # (sem fechamento da cerca; o JSON em si está completo)
- 
+
     @staticmethod
     def _tipo(prompt: str) -> str:
         for nome, tipo in (("Múltipla Escolha", "multipla_escolha"), ("Seleção Múltipla", "selecao_multipla"),
@@ -174,7 +178,7 @@ class FakeChats:
             if f"questão do tipo {nome}" in prompt:
                 return tipo
         return "multipla_escolha"
- 
+
     def _gen(self, key: str, prompt: str) -> str:
         n = self.gen_count[key] = self.gen_count.get(key, 0) + 1
         sc = self.scenario.get(key, {})
@@ -188,7 +192,7 @@ class FakeChats:
         if sc.get("garbage_first") and n == 1:
             return "Desculpe, não consegui gerar a questão agora."
         return wrap(sample_question(tipo, tag=f"[{key}]"), style)
- 
+
     def _val(self, key: str, prompt: str) -> str:
         qid = key.split(":")[0]
         n = self.val_count[qid] = self.val_count.get(qid, 0) + 1
@@ -204,27 +208,69 @@ class FakeChats:
         if sc.get("verdict_garbage_first") and n == 1:
             return "Hmm, difícil dizer."
         return '```json\n{"veredito": "APROVADO", "problemas": [], "feedback": ""}\n```'
- 
- 
+
+
 class FakeGemini:
+    """API Gemini simulada. `rescue_mode`: ok (questão boa) | bad (viola o lint) | garbage (texto ilegível);
+    `rescue_available=False` simula cota esgotada (o resgate nem é tentado)."""
     configured = True
- 
+
     def __init__(self):
         self.repairs = 0
         self.fixes = 0
- 
+        self.rescues = 0
+        self.rescue_available = True
+        self.rescue_mode = "ok"
+        self.last_rescue: dict = {}
+        self.last_usage: dict = {}
+        self.session: dict[str, dict] = {}
+        self.total_tokens = 0
+        self.calls = 0
+
+    def _use(self, task: str) -> None:
+        """Simula o gasto de tokens (1.000 de entrada + 200 de saída por chamada)."""
+        self.calls += 1
+        self.total_tokens += 1200
+        self.last_usage = {"model": "gemini-simulado", "prompt": 1000, "output": 200, "total": 1200, "cached": False}
+        t = self.session.setdefault(task, {"calls": 0, "cached": 0, "tokens": 0})
+        t["calls"] += 1
+        t["tokens"] += 1200
+
+    def unavailable_reason(self):
+        return None if self.rescue_available else "cota simulada esgotada"
+
+    def today_line(self) -> str:
+        return f"hoje: {self.calls} chamada(s), {fmt_int(self.total_tokens)} tokens"
+
+    def status_line(self) -> str:
+        return f"API Gemini: simulada · {self.today_line()}"
+
     def repair_json(self, raw: str, tipo, errors):
         self.repairs += 1
+        self._use("repair")
         try:
             return json.dumps(loads_lenient(raw).obj, ensure_ascii=False)
         except JSONExtractError:
             return json.dumps(sample_question(tipo or "multipla_escolha", "[reparado]"), ensure_ascii=False)
- 
+
     def fix_for_forms(self, question_json: str, errors):
         self.fixes += 1
+        self._use("formsfix")
         return question_json
- 
- 
+
+    def can_rescue(self) -> bool:
+        return self.rescue_available
+
+    def rescue_question(self, tipo, materia_nivel, spec, question_json, feedbacks):
+        self.rescues += 1
+        self._use("rescue")
+        self.last_rescue = {"tipo": tipo, "question_json": question_json, "feedbacks": list(feedbacks)}
+        if self.rescue_mode == "garbage":
+            return "Não consegui corrigir esta questão."
+        q = bad_question(tipo) if self.rescue_mode == "bad" else sample_question(tipo, "[resgatado]")
+        return json.dumps(q, ensure_ascii=False)
+
+
 class FakeForms(FormsBase):
     def __init__(self, dump_path: str | Path | None = None):
         self.forms: dict[str, dict] = {}
@@ -239,7 +285,7 @@ class FakeForms(FormsBase):
                 self.n = sum(len(f["items"]) for f in self.forms.values())
             except (ValueError, OSError):
                 self.forms = {}
- 
+
     def ensure_exam_form(self, name, template_id=None, folder_id=None):
         for fid, f in self.forms.items():
             if f["info"]["title"] == name:
@@ -248,10 +294,10 @@ class FakeForms(FormsBase):
         self.forms[fid] = {"formId": fid, "info": {"title": name}, "items": [], "settings": {"quizSettings": {"isQuiz": True}}}
         self._dump()
         return fid
- 
+
     def _get(self, form_id):
         return copy.deepcopy(self.forms[form_id])
- 
+
     def _batch(self, form_id, requests):
         self.batches += 1
         f = self.forms[form_id]
@@ -274,12 +320,12 @@ class FakeForms(FormsBase):
             replies.append({"createItem": {"itemId": item["itemId"]}})
         self._dump()
         return {"replies": replies}
- 
+
     def _dump(self):
         if self.dump_path:
             self.dump_path.parent.mkdir(parents=True, exist_ok=True)
             self.dump_path.write_text(json.dumps(self.forms, ensure_ascii=False, indent=2), encoding="utf-8")
- 
+
     def titles(self, form_id: str) -> list[str]:
         out = []
         for it in self.forms[form_id]["items"]:

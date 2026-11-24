@@ -46,6 +46,14 @@ class QuotaManager:
             earliest = at if earliest is None else min(earliest, at)
         raise PauseUntil(earliest or now() + 300, f"cota da API Gemini esgotada (nível '{tier}')", "gemini_api")
 
+    def has_capacity(self, tier: str) -> bool:
+        """True se ainda há cota livre agora em algum modelo do nível (sem consumir nem pausar)."""
+        try:
+            self.pick(tier)
+        except PauseUntil:
+            return False
+        return True
+
     def record(self, model: str) -> None:
         self.db.quota_inc(model, pacific_day())
 

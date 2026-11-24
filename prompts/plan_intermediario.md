@@ -8,7 +8,6 @@ Observações específicas (opcional):
 - Conteúdos que devo ver obrigatoriamente no plano: {{CONTEUDOS_OBRIGATORIOS}}
 - Conteúdos que devem ser tratados como X: {{CONTEUDOS_X}}
 - Seções com mais ou menos ênfase: {{ENFASE}}
-- Resumo do que a prova de nível Básico já cobre: {{COBERTURA_BASICA}}
 - Outras observações: {{OUTRAS_OBSERVACOES}}
 
 Campos que chegarem como marcador não preenchido (texto entre chaves duplas) devem ser tratados como vazios e ignorados, sem comentário no plano.

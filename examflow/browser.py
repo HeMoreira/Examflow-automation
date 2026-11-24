@@ -1,11 +1,11 @@
 """Camada de navegador.
- 
+
 Cada serviço (Claude, ChatGPT, Gemini) usa um Chrome REAL com perfil dedicado e porta de depuração própria.
 O Playwright apenas se anexa (connect_over_cdp) a esse Chrome. Vantagens: o Google não bloqueia o login (o Chrome
 não é lançado como "automatizado"), a sessão persiste entre execuções e cada conta fica isolada das demais
 (o equivalente prático da guia privativa). Cada pedido usa uma NOVA ABA que é fechada no fim."""
 from __future__ import annotations
- 
+
 import json
 import re
 import shutil
@@ -13,10 +13,10 @@ import subprocess
 import time
 import urllib.request
 from pathlib import Path
- 
+
 from .errors import (CaptchaDetected, LoginRequired, ResponseTimeout, SelectorFailed, WebLimitReached)
 from .util import jitter_sleep, now
- 
+
 DEFAULT_LIMIT_PATTERNS = [
     r"you(?:'|’)?ve (?:reached|hit) (?:your|the) .{0,40}limit", r"usage limit", r"message limit",
     r"limit(?:e)? (?:de uso|de mensagens).{0,40}(?:atingid|alcan[çc]ad)", r"voc[êe] atingiu o limite",
@@ -25,22 +25,22 @@ DEFAULT_LIMIT_PATTERNS = [
 ]
 DEFAULT_CAPTCHA_PATTERNS = [r"verify you are human", r"verifique que voc[êe] [ée] humano", r"confirme que voc[êe] [ée] humano",
                             r"captcha", r"just a moment", r"checking your browser", r"unusual activity", r"atividade incomum"]
- 
- 
+
+
 def _port_alive(port: int) -> bool:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=1.5) as r:
             return r.status == 200
     except Exception:  # noqa: BLE001
         return False
- 
- 
+
+
 class BrowserManager:
     def __init__(self, cfg):
         self.cfg = cfg
         self._pw = None
         self._browsers: dict[str, object] = {}
- 
+
     # ---------- Chrome ----------
     def chrome_binary(self) -> str:
         custom = self.cfg.get("browser.chrome_path")
@@ -52,18 +52,18 @@ class BrowserManager:
                 return p
         raise SelectorFailed("Chrome/Chromium não encontrado. Instale (sudo apt install chromium ou google-chrome-stable) "
                              "ou defina browser.chrome_path em config.yaml.")
- 
+
     def svc(self, service: str) -> dict:
         s = self.cfg.get(f"services.{service}")
         if not s:
             raise KeyError(f"serviço '{service}' não configurado em config.yaml")
         return s
- 
+
     def profile_dir(self, service: str) -> Path:
         d = self.cfg.profiles_dir / str(self.svc(service).get("profile", service))
         d.mkdir(parents=True, exist_ok=True)
         return d
- 
+
     def launch_chrome(self, service: str, url: str | None = None) -> None:
         port = int(self.svc(service)["cdp_port"])
         if _port_alive(port):
@@ -80,7 +80,7 @@ class BrowserManager:
             time.sleep(0.5)
         raise SelectorFailed(f"O Chrome do serviço '{service}' não abriu a porta de depuração {port}. "
                              "Há uma janela com o mesmo perfil já aberta? Feche-a e tente de novo.", service)
- 
+
     def _playwright(self):
         if self._pw is None:
             try:
@@ -89,7 +89,7 @@ class BrowserManager:
                 raise SelectorFailed("Playwright não instalado: pip install -r requirements.txt") from e
             self._pw = sync_playwright().start()
         return self._pw
- 
+
     def context(self, service: str):
         self.launch_chrome(service)
         port = int(self.svc(service)["cdp_port"])
@@ -102,13 +102,13 @@ class BrowserManager:
         except Exception as e:  # noqa: BLE001
             self._browsers.pop(service, None)
             raise SelectorFailed(f"Não consegui conectar ao Chrome de '{service}': {e}", service) from e
- 
+
     def new_page(self, service: str):
         ctx = self.context(service)
         page = ctx.new_page()
         page.set_default_timeout(int(self.cfg.get("browser.default_timeout_ms", 30000)))
         return page
- 
+
     def shutdown(self) -> None:
         for br in list(self._browsers.values()):
             try:
@@ -122,29 +122,33 @@ class BrowserManager:
             except Exception:  # noqa: BLE001
                 pass
             self._pw = None
- 
- 
+
+
 class ChatPool:
     """Abas por (serviço, chave). Uma chave = uma conversa que permanece aberta entre revisões."""
- 
+
     def __init__(self, cfg, bm: BrowserManager, sleeper=time.sleep):
         self.cfg, self.bm, self.sleep = cfg, bm, sleeper
         self.pages: dict[tuple[str, str], object] = {}
         self.held: set[tuple[str, str]] = set()   # abas que ficam abertas para você continuar à mão
- 
+
     # ---------- util ----------
     def _sc(self, service: str) -> dict:
         return self.bm.svc(service)
- 
+
     @staticmethod
-    def _sel(sc: dict, name: str) -> str:
+    def _sels(sc: dict, name: str) -> list[str]:
         v = sc.get("selectors", {}).get(name) or []
-        return ", ".join(v) if isinstance(v, list) else str(v)
- 
+        return [str(x) for x in v] if isinstance(v, list) else [str(v)]
+
+    @classmethod
+    def _sel(cls, sc: dict, name: str) -> str:
+        return ", ".join(cls._sels(sc, name))
+
     def _delay(self, lo: float = 0.4, hi: float = 1.3) -> None:
         d = self.cfg.get("browser.delays", {}) or {}
         jitter_sleep(float(d.get("min", lo)), float(d.get("max", hi)), self.sleep)
- 
+
     def _shot(self, page, service: str) -> str | None:
         try:
             p = self.cfg.shots_dir / f"{service}-{int(now())}.png"
@@ -152,23 +156,29 @@ class ChatPool:
             return str(p)
         except Exception:  # noqa: BLE001
             return None
- 
+
     def _body(self, page, n: int = 6000) -> str:
         try:
             return page.inner_text("body")[:n].lower()
         except Exception:  # noqa: BLE001
             return ""
- 
+
     # ---------- abas ----------
+    def _live_page(self, k: tuple[str, str]):
+        """Aba já aberta para (serviço, chave), ou None se não existe ou foi fechada."""
+        pg = self.pages.get(k)
+        try:
+            if pg is not None and not pg.is_closed():
+                return pg
+        except Exception:  # noqa: BLE001
+            pass
+        return None
+
     def _page(self, service: str, key: str, url: str | None):
         k = (service, key)
-        pg = self.pages.get(k)
+        pg = self._live_page(k)
         if pg is not None:
-            try:
-                if not pg.is_closed():
-                    return pg
-            except Exception:  # noqa: BLE001
-                pass
+            return pg
         pg = self.bm.new_page(service)
         self.pages[k] = pg
         sc = self._sc(service)
@@ -181,7 +191,7 @@ class ChatPool:
         except Exception as e:  # noqa: BLE001
             raise SelectorFailed(f"não consegui abrir {url or sc['start_url']}: {e}", service, self._shot(pg, service)) from e
         return pg
- 
+
     def close(self, service: str, key: str) -> None:
         pg = self.pages.pop((service, key), None)
         if pg is not None:
@@ -189,34 +199,29 @@ class ChatPool:
                 pg.close()
             except Exception:  # noqa: BLE001
                 pass
- 
+
     def close_key(self, key: str) -> None:
         for (svc, k) in list(self.pages):
             if k == key or k.startswith(key + ":"):
                 self.close(svc, k)
- 
+
     def hold(self, service: str, key: str) -> None:
         """Mantém a aba aberta mesmo quando a execução terminar (para você ajustar a conversa manualmente)."""
         self.held.add((service, key))
- 
+
     def release(self, service: str, key: str) -> None:
         self.held.discard((service, key))
         self.close(service, key)
- 
+
     def close_all(self) -> None:
         for (svc, k) in list(self.pages):
             if (svc, k) not in self.held:
                 self.close(svc, k)
- 
+
     def read_last(self, service: str, key: str) -> str:
         """Relê a última resposta da conversa que ficou aberta (sem enviar nada, sem gastar cota)."""
         sc = self._sc(service)
-        page = self.pages.get((service, key))
-        try:
-            if page is not None and page.is_closed():
-                page = None
-        except Exception:  # noqa: BLE001
-            page = None
+        page = self._live_page((service, key))
         if page is None:  # processo novo: procura a aba da conversa no Chrome do serviço
             pat = str(sc.get("conversation_url_contains", "/chat/"))
             cands = [pg for pg in self.bm.context(service).pages if pat in (pg.url or "")]
@@ -229,27 +234,26 @@ class ChatPool:
             raise SelectorFailed(f"a conversa aberta em {service} não tem resposta legível; use 'paste'", service,
                                  self._shot(page, service))
         return txt
- 
- 
+
+
     # ---------- login ----------
     @staticmethod
-    def _sels(sc: dict, name: str) -> list[str]:
-        v = sc.get("selectors", {}).get(name) or []
-        return [str(x) for x in v] if isinstance(v, list) else [str(v)]
- 
-    @staticmethod
-    def _any_visible(page, sels: list[str]) -> str | None:
-        """Devolve o seletor que tem ALGUM elemento visível (não só o primeiro, que pode ser um campo oculto)."""
+    def _first_visible(page, sels: list[str]):
+        """Primeiro elemento VISÍVEL entre os seletores (o primeiro encontrado pode ser um campo oculto)."""
         for sel in sels:
             try:
                 loc = page.locator(sel)
                 for i in range(min(loc.count(), 8)):
                     if loc.nth(i).is_visible():
-                        return sel
+                        return loc.nth(i)
             except Exception:  # noqa: BLE001
                 continue
         return None
- 
+
+    @classmethod
+    def _any_visible(cls, page, sels: list[str]) -> bool:
+        return cls._first_visible(page, sels) is not None
+
     def probe(self, service: str, page) -> dict:
         """Diagnóstico do que o robô enxerga na página aberta (usado por ensure_logged e pelo comando probe)."""
         sc = self._sc(service)
@@ -267,21 +271,19 @@ class ChatPool:
                     res.append(f"{sel} -> erro: {e}")
             out[name] = res
         return out
- 
+
     def ensure_logged(self, service: str, page) -> None:
         sc = self._sc(service)
         in_sels = self._sels(sc, "logged_in") or self._sels(sc, "input")
         out_sels = self._sels(sc, "logged_out")
         timeout = float(self.cfg.get("browser.login_check_seconds", 15))
         end = time.time() + timeout
-        found_in = None
         while time.time() < end:
             # sinal positivo de "deslogado" (botão Entrar/Cadastrar) vence: alguns sites mostram o campo de texto
             # mesmo para visitantes sem conta.
             if out_sels and self._any_visible(page, out_sels):
                 break
-            found_in = self._any_visible(page, in_sels)
-            if found_in:
+            if self._any_visible(page, in_sels):
                 return
             time.sleep(0.7)
         body = self._body(page)
@@ -298,7 +300,7 @@ class ChatPool:
             "nenhum seletor de 'logado' ficou visível"
         raise LoginRequired(f"sem sessão ativa em {service} (perfil '{sc.get('profile', service)}'): {why}. {info}",
                             service, shot)
- 
+
     def _prefill_email(self, page, service: str) -> None:
         email = self.cfg.env(f"{service.upper()}_EMAIL")
         if not email:
@@ -309,7 +311,7 @@ class ChatPool:
                 loc.fill(email)
         except Exception:  # noqa: BLE001  (conveniência: nunca é essencial)
             pass
- 
+
     # ---------- limites ----------
     def _limit_error(self, page, service: str, shot: str | None):
         body = self._body(page)
@@ -325,34 +327,23 @@ class ChatPool:
                     wait = (int(h.group(1)) * 3600 if h else 0) + (int(mi.group(1)) * 60 if mi else 0) + 120
                 return WebLimitReached(f"limite de uso atingido em {service}: «{m.group(0)}»", service, now() + wait, shot)
         return None
- 
+
     # ---------- interação ----------
     def _count(self, page, sc: dict) -> int:
         try:
             return page.locator(self._sel(sc, "assistant")).count()
         except Exception:  # noqa: BLE001
             return 0
- 
+
     def _fill(self, page, service: str, sc: dict, prompt: str) -> None:
         sels = self._sels(sc, "input")
-        sel = ", ".join(sels)
-        loc, end = None, time.time() + 20
+        end = time.time() + 20
+        loc = self._first_visible(page, sels)
         while loc is None and time.time() < end:
-            for s in sels:
-                try:
-                    cand = page.locator(s)
-                    for i in range(min(cand.count(), 8)):
-                        if cand.nth(i).is_visible():
-                            loc = cand.nth(i)
-                            break
-                except Exception:  # noqa: BLE001
-                    pass
-                if loc is not None:
-                    break
-            if loc is None:
-                self.sleep(0.5)
+            self.sleep(0.5)
+            loc = self._first_visible(page, sels)
         if loc is None:
-            raise SelectorFailed(f"campo de texto não encontrado em {service} (seletor: {sel})", service,
+            raise SelectorFailed(f"campo de texto não encontrado em {service} (seletor: {', '.join(sels)})", service,
                                  self._shot(page, service))
         loc.click()
         def current() -> str:
@@ -360,16 +351,16 @@ class ChatPool:
                 return loc.evaluate("e => (e.value !== undefined && e.value !== null ? e.value : e.innerText) || ''")
             except Exception:  # noqa: BLE001
                 return ""
- 
+
         def enough() -> bool:
             a = re.sub(r"\s", "", current())
             b = re.sub(r"\s", "", prompt)
             return len(a) >= 0.95 * len(b)
- 
+
         def clear() -> None:
             page.keyboard.press("Control+A")
             page.keyboard.press("Delete")
- 
+
         mode = str(sc.get("fill_mode", "insert"))
         order = ["insert", "paste"] if mode in ("insert", "auto") else ["paste", "insert"]
         for how in order:
@@ -390,7 +381,7 @@ class ChatPool:
                 continue
         raise SelectorFailed(f"não consegui colar o prompt em {service} (o campo não recebeu o texto completo)", service,
                              self._shot(page, service))
- 
+
     def _send(self, page, service: str, sc: dict) -> None:
         self._delay()
         btn = self._sel(sc, "send")
@@ -408,13 +399,13 @@ class ChatPool:
             page.keyboard.press(str(sc.get("send_key", "Enter")))
         except Exception as e:  # noqa: BLE001
             raise SelectorFailed(f"não consegui enviar a mensagem em {service}", service, self._shot(page, service)) from e
- 
+
     def _last_text(self, page, sc: dict) -> str:
         try:
             return page.locator(self._sel(sc, "assistant")).last.inner_text()
         except Exception:  # noqa: BLE001
             return ""
- 
+
     def _streaming(self, page, sc: dict) -> bool:
         stop = self._sel(sc, "stop")
         if not stop:
@@ -423,29 +414,29 @@ class ChatPool:
             return page.locator(stop).first.is_visible()
         except Exception:  # noqa: BLE001
             return False
- 
+
+    @staticmethod
+    def _code_blocks(last) -> list[str]:
+        """Blocos de código da resposta: atributo de cópia do ChatGPT; senão o texto de <pre><code>."""
+        readers = (("[data-chatgpt-copy-code]", lambda el: el.get_attribute("data-chatgpt-copy-code")),
+                   ("pre code", lambda el: el.inner_text()))
+        for sel, read in readers:
+            try:
+                blk = last.locator(sel)
+                texts = [t for t in (read(blk.nth(i)) or "" for i in range(blk.count())) if t.strip()]
+            except Exception:  # noqa: BLE001
+                continue
+            if texts:
+                return texts
+        return []
+
     def _extract(self, page, sc: dict) -> str:
         last = page.locator(self._sel(sc, "assistant")).last
-        try:
-            blk = last.locator("[data-chatgpt-copy-code]")
-            n = blk.count()
-            if n:
-                texts = [blk.nth(i).get_attribute("data-chatgpt-copy-code") or "" for i in range(n)]
-                texts = [t for t in texts if t.strip()]
-                if texts:
-                    return "\n\n".join(f"```\n{t}\n```" for t in texts)
-        except Exception:  # noqa: BLE001
-            pass
-        try:
-            blocks = last.locator("pre code")
-            texts = [blocks.nth(i).inner_text() for i in range(blocks.count())]
-            texts = [t for t in texts if t.strip()]
-            if texts:
-                return "\n\n".join(f"```\n{t}\n```" for t in texts)
-        except Exception:  # noqa: BLE001
-            pass
+        texts = self._code_blocks(last)
+        if texts:
+            return "\n\n".join(f"```\n{t}\n```" for t in texts)
         return last.inner_text()
- 
+
     def _wait(self, page, service: str, sc: dict, n0: int) -> str:
         timeout = float(sc.get("response_timeout", 600))
         start_timeout = float(sc.get("start_timeout", 90))
@@ -476,7 +467,7 @@ class ChatPool:
                     raise lim
                 raise ResponseTimeout(f"{service} não terminou de responder em {int(timeout)}s", service, shot)
             self.sleep(poll)
- 
+
     # ---------- API principal ----------
     def ask(self, service: str, key: str, prompt: str, url: str | None = None) -> tuple[str, str]:
         """Envia `prompt` na aba (service, key) e devolve (texto_da_resposta, url_da_conversa)."""
@@ -489,7 +480,7 @@ class ChatPool:
         text = self._wait(page, service, sc, n0)
         self._delay(0.5, 1.2)
         return text, page.url
- 
+
     # ---------- diagnóstico ----------
     def check_selectors(self, service: str, live: bool = False) -> dict[str, str]:
         sc = self._sc(service)
@@ -555,7 +546,6 @@ class ChatPool:
             out["assistant"] = "ok"
             try:
                 text = self._wait(page, service, sc, n0)
-                stop_seen = stop_seen or False
                 out["extração"] = (f"ok ({len(text)} caracteres)" if text.strip()
                                    else "FALHOU: texto extraído vazio")
             except Exception as e:  # noqa: BLE001
@@ -564,7 +554,3 @@ class ChatPool:
             return out
         finally:
             self.close(service, "doctor")
- 
- 
-def dump_selectors(cfg) -> str:
-    return json.dumps(cfg.get("services"), indent=2, ensure_ascii=False)

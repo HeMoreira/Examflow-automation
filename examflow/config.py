@@ -6,6 +6,8 @@ from typing import Any
 
 import yaml
 
+from .util import slugify
+
 
 class Cfg:
     """Acesso a config.yaml por caminho pontuado: cfg.get('gemini.tiers.simple')."""
@@ -77,6 +79,11 @@ def load_config(path: str | os.PathLike | None = None) -> Cfg:
     with open(p, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     return Cfg(data, root)
+
+
+def exam_slug(exam: dict) -> str:
+    """Identificador da prova (chave no banco e nome da pasta de dados)."""
+    return slugify(exam.get("slug") or exam["nome"])
 
 
 def load_exam_file(path: str | os.PathLike) -> dict:
