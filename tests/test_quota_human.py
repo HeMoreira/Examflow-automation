@@ -23,7 +23,6 @@ def test_persistent_selector_failure_opens_incident_and_paste_resolves(make, env
     inc = d.db.incidents(True)
     assert inc, s
     from examflow.fakes import sample_question, wrap
-    import json
     f = env.incidents_dir / str(inc[0]["id"]) / "resposta.txt"
     f.write_text(wrap(sample_question("multipla_escolha"), "clean"), encoding="utf-8")
     d.human.resolve(inc[0]["id"], "paste")

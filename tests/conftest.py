@@ -29,8 +29,8 @@ def make(env):
     from examflow.app import build_deps
     from examflow.runner import Runner
 
-    def _make(scenario=None, **kw):
+    def _make(scenario=None, exam=None, **kw):
         d = build_deps(env, dry_run=True, interactive=False, scenario=scenario or {})
         d.sleeper = lambda s: None
-        return d, lambda **k: Runner(d, EXAM, wait=k.pop("wait", False), **k)
+        return d, lambda **k: Runner(d, exam or EXAM, wait=k.pop("wait", False), **k)
     return _make
