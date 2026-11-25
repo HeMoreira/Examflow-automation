@@ -2,7 +2,7 @@
 Seleção Múltipla
 <<<BLOCO>>>
 ALTERNATIVAS (específico de Seleção Múltipla)
-De 4 a 6 afirmações sobre um mesmo assunto, com pelo menos uma correta e pelo menos uma incorreta (em geral 2, 3 ou 4 corretas; varie a proporção entre questões). As corretas vão no campo "afirmacoes_corretas" e as incorretas em "afirmacoes_incorretas" (a plataforma embaralha depois). Serve para revisar vários detalhes correlatos de uma vez, forçando o aluno a avaliar cada afirmação individualmente. O segundo parágrafo do enunciado pede para assinalar todas as afirmações que atendam ao critério.
+LIMITE RÍGIDO: no mínimo 4 e no máximo 6 afirmações no total (corretas + incorretas), com ao menos uma correta e uma incorreta. NUNCA 7 ou mais. Conte as afirmações antes de responder. Se o tema parecer exigir mais itens, escolha os 4 a 6 mais relevantes. As corretas vão no campo "afirmacoes_corretas" e as incorretas em "afirmacoes_incorretas" (a plataforma embaralha depois). Serve para revisar vários detalhes correlatos de uma vez, forçando o aluno a avaliar cada afirmação individualmente. O segundo parágrafo do enunciado pede para assinalar todas as afirmações que atendam ao critério.
 
 Regras comuns aos dois modos
 - Cada afirmação é independente, específica e curta. Nenhuma repete o conceito de outra, e a veracidade de uma não revela a de outra.
@@ -23,7 +23,7 @@ Qual modo usar: Use diferenciação mínima para variações de um mesmo conceit
 {
   "tipo": "selecao_multipla",
   "enunciado_contexto": "primeiro parágrafo do enunciado",
-  "enunciado_instrucao": "segundo parágrafo do enunciado, pedindo para assinalar todas as afirmações que atendam ao critério, com 2 a 6 ***destaques***",
+  "enunciado_instrucao": "segundo parágrafo do enunciado, pedindo para assinalar todas as afirmações que atendam ao critério, com 1 a 4 ***destaques***",
   "afirmacoes_corretas": ["correta 1", "correta 2"],
   "afirmacoes_incorretas": ["incorreta 1", "incorreta 2"],
   "explicacao_corpo1": "corpo 1 da explicação",

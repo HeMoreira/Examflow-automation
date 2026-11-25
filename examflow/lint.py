@@ -73,7 +73,7 @@ def lint_question(q: QuestionData) -> LintResult:
 
     marks = [m.group(1).strip() for m in DESTAQUE.finditer(q.enunciado_instrucao)]
     if not 2 <= len(marks) <= 6:
-        E(f"O segundo parágrafo deve ter de 2 a 6 destaques ***assim***; foram encontrados {len(marks)}.")
+        E(f"O segundo parágrafo deve ter de 1 a 4 destaques ***assim***; foram encontrados {len(marks)}.")
     if len({norm_text(m) for m in marks}) != len(marks):
         E("Um mesmo termo foi destacado mais de uma vez no segundo parágrafo.")
     rest = DESTAQUE.sub(" ", q.enunciado_instrucao)

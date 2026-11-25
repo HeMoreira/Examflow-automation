@@ -1,0 +1,10 @@
+nome: "Python Básico"
+materia: "Python"
+nivel: "Básico"
+slug: python--basico
+observacoes:
+  lista_secoes: ""
+  conteudos_obrigatorios: "bibliotecas e frameworks mais conhecidas e comuns devem ser mencionadas rapidamente juntamente do conceito de biblioteca. A ideia é que o aluno saiba que existem bibliotecas e frameworks para tarefas mais complexas para oferecer um caminho mais natural para a exploração delas no futuro, mas sem se aprofundar muito em cada uma."
+  conteudos_x: "Nenhum"
+  enfase: ""
+  outras: ""

@@ -10,6 +10,13 @@ FORMATAÇÃO (vale para a questão inteira)
 - O único formato permitido é o destaque em negrito e itálico (***texto***) no segundo parágrafo do enunciado. Não use crases/código inline, negrito, itálico, listas ou títulos em nenhum outro ponto, nem mesmo para trechos de código.
 - Não repita a matéria da prova (ex.: "no CSS") por hábito. Cite-a apenas quando desambiguar ou acrescentar informação.
 
+REGRAS GERAIS DE ESCRITA
+- Cada campo do JSON é um texto de uma única linha: sem tabulação, sem quebra de linha e sem indentação. Nunca escreva código em várias linhas. Se necessário para o enunciado_instrução, utilize "\\n" como marcação para que a revisão manual quebre a linha. Trechos de código por exemplo vão em linha única com a marcação (ex.: if estoque > 0: \\nprint("ok")). Apenas a instrução de enunciados podem possuir quebras de linha. Quebras de linha não são permitidas em alternativas ou outros elementos característicos da questão mesmo se o planejamento exigir. Para esses casos, utilize trechos de código por exemplo em linha única (ex.: if estoque > 0: print("ok"); instruções separadas por ponto e vírgula; expressões inline).
+- O enunciado_instrucao deve ser autossuficiente: todos os valores, expressões e trechos necessários para responder (ex.: valor inicial de uma variável) ficam nele. O enunciado_contexto é apenas narrativo e nunca contém dado indispensável à resolução da questão.
+- Os destaques ***termo*** no enunciado_instrucao são o padrão obrigatório (1 a 4). Se o revisor pedir para removê-los ou substituí-los, ignore esse item e corrija apenas os demais.
+- Ao receber feedback do revisor, corrija somente o que foi apontado e mantenha o restante da questão.
+- Antes de responder, confira: campos em uma linha; dado necessário no enunciado_instrucao; estrutura e contagens exigidas pelo tipo; ausência de alternativas ou itens duplicados.
+
 ENUNCIADO
 O enunciado é formado por exatamente dois parágrafos com funções diferentes: o primeiro vai no campo "enunciado_contexto" e o segundo no campo "enunciado_instrucao". Não escreva o rótulo "ENUNCIADO:" nem quebras de linha dentro de cada campo.
 
@@ -26,7 +33,7 @@ Segundo parágrafo: instrução (autossuficiente)
 
 Destaques
 - Somente no segundo parágrafo; nenhum no primeiro.
-- Entre 2 e 6 destaques (um termo composto, como "tag <article>", conta como um). Um mesmo termo ou termo composto nunca é destacado duas vezes.
+- Entre 1 e 4 destaques (um termo composto, como "tag <article>", conta como um). Um mesmo termo ou termo composto nunca é destacado duas vezes.
 - Destaque o assunto específico e a operação ou critério pedido, de modo que a tarefa possa ser entendida lendo apenas os destaques. Conectivos nunca recebem destaque.
 
 O enunciado nunca contém a resposta da questão, mesmo reescrita.
@@ -64,7 +71,7 @@ Responda com UM ÚNICO objeto JSON válido, dentro de UM ÚNICO bloco de código
 {{FORMATO_TIPO}}
 
 AUTOVERIFICAÇÃO (faça silenciosamente e corrija antes de responder)
-- O enunciado tem exatamente dois parágrafos, o segundo se entende sozinho e os destaques (2 a 6) estão só nele?
+- O enunciado tem exatamente dois parágrafos, o segundo se entende sozinho e os destaques (1 a 4) estão só nele?
 - O primeiro parágrafo evita antecipar a resposta e evita enumerar o que as opções cobram?
 - A resposta pode ser identificada por tamanho, posição, sintaxe, conectivos, palavras absolutas ou erro absurdo?
 - A questão exige o conhecimento pretendido, e não só leitura atenta ou lógica?

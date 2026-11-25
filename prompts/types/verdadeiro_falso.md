@@ -15,12 +15,14 @@ Planejamento das duas afirmações
 - As duas têm o mesmo contexto, a mesma estrutura, construção sintática semelhante, extensão parecida (diferença de poucas palavras), o mesmo nível de detalhe e a mesma dificuldade. Começam iguais e só divergem no ponto em que a veracidade se define.
 - Podem compartilhar partes verdadeiras. Uma abertura verdadeira seguida de um detalhe decisivo é um bom formato.
 - Podem diferir em mais de um detalhe, desde que cada alteração seja pequena e as duas continuem coerentes (ex.: trocar juntas as unidades de scale(), translate() e rotate() para testar a correspondência entre cada função e sua unidade).
+- Se, para manter as duas afirmações coerentes e plausíveis, for preciso alterar o conectivo ou a estrutura da frase (ex.: «Como é avaliado...» na versão falsa e «Embora seja avaliado...» na verdadeira), faça essa alteração. Mantenha o restante igual.
 - Tamanho: de 1 a 2 frases, idealmente de 25 a 55 palavras, nunca acima de 70. Prefira afirmações centradas em um único assunto ou comportamento. Se o cenário for necessário para julgar, coloque-o na própria afirmação ou, se não couber, em uma oração curta no segundo parágrafo do enunciado.
 
 O que a afirmação falsa NÃO pode ser
 - Negação genérica de toda a situação, ou inversão do resultado sem alterar o raciocínio que o produziu.
 - Contradição interna, como uma frase dizer que os resultados "podem ser diferentes" e a seguinte afirmar que o resultado é "necessariamente o mesmo".
 - Afirmação absurda, reconhecível apenas pelo tom ou por palavras absolutas que só aparecem na versão falsa.
+- Afirmação em que uma frase desmente outra (ex.: dizer que um valor é considerado falso e, na frase seguinte, que ele é considerado verdadeiro). O erro da falsa deve ser único e coerente com o restante da afirmação, e nenhuma outra frase pode revelá-lo ou contradizê-lo.
 - Versão semanticamente diferente da verdadeira, em vez de uma variação sutil.
 Se não for possível criar uma dupla boa e não óbvia para o tema, escolha outro aspecto do mesmo tema. Nunca entregue apenas uma das versões, nem uma falsa artificial.
 
@@ -34,7 +36,7 @@ Explicação
 {
   "tipo": "verdadeiro_falso",
   "enunciado_contexto": "primeiro parágrafo do enunciado (igual nas duas versões)",
-  "enunciado_instrucao": "segundo parágrafo do enunciado (igual nas duas versões), com 2 a 6 ***destaques***",
+  "enunciado_instrucao": "segundo parágrafo do enunciado (igual nas duas versões), com 1 a 4 ***destaques***",
   "afirmacao_verdadeira": "texto da afirmação verdadeira",
   "afirmacao_falsa": "texto da afirmação falsa",
   "explicacao_corpo1": "corpo 1 da explicação (única)",

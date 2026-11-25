@@ -145,15 +145,15 @@ Escolha o tipo pela natureza do conhecimento e pela operação de aprendizagem a
 Tipo	Aplicação preferencial
 Múltipla Escolha	Um conceito único importante a memorizar e compreender de forma geral, ou uma comparação específica que justifique avaliação direta. Também aprofunda um detalhe sintático ou conceitual e serve para identificar a sintaxe correta em exemplos concretos.
 Seleção Múltipla	Vários detalhes de uma mesma tecnologia que precisam ser conhecidos em conjunto, revisados sem aprofundar cada um (4 a 6 afirmações, várias corretas).
-Verdadeiro ou Falso	Conhecimento conceitual específico que exige contexto, afirmação mais extensa, situação ou problema comum que mereça análise direcionada. Não usar só para transformar uma definição simples em afirmação longa.
+Verdadeiro ou Falso	Conhecimento conceitual específico que exige contexto, afirmação mais extensa, situação ou problema comum que mereça análise direcionada. Não usar só para transformar uma definição simples em afirmação longa. Quando a variante falsa exigir mudança de conectivo ou de estrutura da frase para continuar coerente com a verdadeira, registre essa mudança no campo especificacoes. A falsa deve conter um único erro conceitual, sem frases que se contradigam.
 Ordenar Elementos	Conhecimento prático e procedimental: sequências, procedimentos, escrita manual de pequenas estruturas de código. Esse tipo deve ser evitado, mas seu uso ainda é aceitável quando sua situação de aplicação é bem atendida.
 Relacionar Pares	Muitos conceitos relacionados, numerosos demais para uma Seleção Múltipla, sem necessidade de memorização individual (3 a 10 pares). Ideal para conteúdo R, mas também serve para conceitos fundamentais.
 
 Particularidades que o plano deve registrar
-Múltipla Escolha: o formato padrão é de dois pontos de divergência (quatro combinações correto/incorreto). Algumas opções incluem duas afirmações distintas e complementares sobre um mesmo conceito, diferença entre dois conceitos semelhantes, entre outros.
+Múltipla Escolha: o formato padrão é de dois pontos de divergência (quatro combinações correto/incorreto). Algumas opções incluem duas afirmações distintas e complementares sobre um mesmo conceito, diferença entre dois conceitos semelhantes, entre outros. No campo especificacoes, enumere os dois pontos de divergência na ordem em que aparecerão na leitura (P1, depois P2), cada um com a versão correta e a incorreta.
 Verdadeiro ou Falso: o padrão é planejar duas variantes da mesma questão (uma verdadeira e outra falsa) no mesmo grupo de seleção, para que o aluno não associe assunto ou estrutura a V/F. As duas devem ser planejadas juntas, nunca criando a verdadeira e depois negando-a. No plano, descreva para cada dupla: o conceito que será oposto; qual detalhe conceitual específico diferenciará as variantes; por que a variante falsa permanece plausível. Se não for possível projetar uma boa dupla para um conhecimento (a falsa seria óbvia ou artificial), escolha outro aspecto ou outro tipo de questão.
 Relacionar Pares: indique o grupo temático e liste os pares pretendidos (itens e conceito de cada um), com complexidade semelhante e sem que um par entregue o outro.
-Seleção Múltipla: liste os detalhes que devem ser julgados, incluindo quais devem ser verdadeiros e quais falsos.
+Seleção Múltipla: de 4 a 6 afirmações no total, nunca 7 ou mais. Liste os detalhes a julgar (no máximo 6), incluindo quais devem ser verdadeiros e quais falsos. Se o conhecimento exigir mais de 6 itens, divida em duas questões com ângulos distintos ou use Relacionar Pares.
 Ordenar Elementos: indique o critério de ordenamento e liste os elementos pretendidos com complexidade semelhante e sem que um elemento entregue a posição do outro.
 
 8. PROCESSO OBRIGATÓRIO
@@ -198,6 +198,9 @@ Algum recurso com uso prático simples foi classificado como R e deveria ser M?
 Algum conhecimento muito praticado está sobre-representado no seu uso principal (sem prejuízo de questões sobre seus detalhes)?
 Alguma questão repete outra sem ângulo complementar?
 Alguma questão existe só porque o subtópico existe, sem ângulo próprio (catálogo disfarçado)?
+Alguma questão de Seleção Múltipla planeja mais de 6 afirmações?
+Alguma questão depende de código multilinha, de indentação ou de quebras de linha em alternativas ou elementos para ser julgada?
+Alguma questão depende de número de versão, data ou «versão atual», ou tem resposta dedutível por bom senso?
 Os tipos escolhidos são compatíveis com a plataforma e com a natureza do conhecimento?
 Cada dupla V/F tem uma oposição conceitual natural?
 Os conteúdos R foram agrupados em vez de espalhados em muitas questões?
@@ -233,6 +236,7 @@ Relacionar pares com muitos itens para conteúdo R (ex.: cursor, background-*, v
 Duplas V/F com oposição conceitual natural (ex.: ordem de camadas de múltiplos backgrounds, colapso de margens: soma vs maior prevalece, funções de transform e unidades aceitas).
 Questões práticas curtas com cálculo ou raciocínio simples, que também funcionam como revisão (ex.: calc(100% - 40px), perguntando o resultado e/ou justificativa).
 Exclusões deliberadas para manter a prova no nível Básico.
+Comportamentos padrão contraintuitivos, que o aluno acha que sabe, tratados com questões próprias e duplas V/F ou Múltipla Escolha de dois pontos (ex.: valor ausente × zero/vazio, igualdade × identidade, avaliação em curto-circuito, valores tratados como falsos em condições, retorno de funções que alteram o próprio objeto × que retornam uma cópia). Também dá certo planejar atributos de formato e finalidade em Relacionar Pares quando o conteúdo é R.
 
 11. FORMATO DE SAÍDA
 
@@ -298,5 +302,6 @@ Não force uma questão V/F quando a variante falsa for artificial ou óbvia.
 Não tente cobrir o que está além do nível: o que está fora do nível Básico deve ficar fora, de forma intencional e registrada. Dentro do nível, cubra tudo com atenção aos detalhes.
 Mantenha o plano objetivo. Justificativas curtas, sem repetir a teoria deste prompt.
 A resposta inteira deve ser somente o bloco de código JSON descrito na Seção 11.
+Restrição de plataforma: todo conteúdo das questões é texto em linha única, sem quebras de linha nem indentação visual.Quando extremamente necessário, utilize apenas no enunciado para instrução da tarefa e mencione que o mesmo deve ser representado por "\\n". Não planeje questões cujo julgamento dependa de código multilinha, de recuo ou de alinhamento (ex.: identificar a qual if pertence um else pelo recuo, escolher o bloco correto pela indentação). Conceitos que dependem de recuo ou formatação devem ser planejados de forma conceitual (regra, efeito, erro resultante) ou com código curto em uma única linha. Em Ordenar Elementos, cada elemento deve ser uma linha isolada.
 
 Ao final de todos os processos e revisões, certifique-se de que o "total_questoes" corresponde ao número total de questões da prova com base no que já foi definido.
