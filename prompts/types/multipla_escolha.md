@@ -4,6 +4,16 @@ Múltipla Escolha
 ALTERNATIVAS (específico de Múltipla Escolha)
 Quatro alternativas, exatamente uma correta. A correta vai no campo "alternativa_correta" e as três incorretas no campo "alternativas_incorretas" (a plataforma embaralha depois). Serve para revisar um conceito ou comparação importante, forçando o aluno a distinguir afirmações muito próximas.
 
+Procedimento obrigatório antes de escrever
+1. Escreva a alternativa correta. Defina P1 e P2 (na ordem de leitura), cada um com versão correta e incorreta.
+2. O trecho comum deve ser idêntico, palavra por palavra, nas quatro alternativas. Nenhuma incorreta pode diferir da correta em um terceiro ponto (ex.: trocar verbo, comando ou termo fora de P1 e P2). Se precisar de um terceiro ponto, redesenhe a questão.
+3. Monte as incorretas nesta ORDEM FIXA no campo alternativas_incorretas:
+ 1ª: P1 correto + P2 incorreto
+ 2ª: P1 incorreto + P2 correto
+ 3ª: P1 incorreto + P2 incorreto
+4. Confira que as quatro alternativas são distintas entre si e que cada combinação aparece uma única vez.
+Se o revisor apontar problema de ordem ou de estrutura, reconstrua a questão por este procedimento, sem remendar apenas uma alternativa.
+
 Sintaxe: dois pontos de divergência
 - As quatro alternativas têm a mesma estrutura e as mesmas frases, diferindo apenas em dois pontos independentes. Cada ponto tem uma versão correta e uma incorreta, formando as quatro combinações: (1) correto + correto, que é a resposta; (2) correto + incorreto; (3) incorreto + correto; (4) incorreto + incorreto.
 - Os pontos de divergência devem ser curtos (poucas palavras): troque palavras-chave confundíveis entre si ou adicione/remova um conceito-chave que altere a veracidade (ex.: "só deve existir um <main> visível por documento" vira "só deve existir um <main> por documento"). Mudanças maiores de conceito só em último caso, pois favorecem a memorização da sintaxe.
@@ -15,7 +25,7 @@ Sintaxe: dois pontos de divergência
 {
   "tipo": "multipla_escolha",
   "enunciado_contexto": "primeiro parágrafo do enunciado",
-  "enunciado_instrucao": "segundo parágrafo do enunciado, com 2 a 6 ***destaques***",
+  "enunciado_instrucao": "segundo parágrafo do enunciado, com 1 a 4 ***destaques***",
   "alternativa_correta": "texto da alternativa correta",
   "alternativas_incorretas": ["incorreta 1", "incorreta 2", "incorreta 3"],
   "explicacao_corpo1": "corpo 1 da explicação",

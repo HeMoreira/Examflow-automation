@@ -19,7 +19,7 @@ Regras
 {
   "tipo": "ordenar_elementos",
   "enunciado_contexto": "primeiro parágrafo do enunciado",
-  "enunciado_instrucao": "segundo parágrafo do enunciado, com o critério e o sentido da ordenação e 2 a 6 ***destaques***",
+  "enunciado_instrucao": "segundo parágrafo do enunciado, com o critério e o sentido da ordenação e 1 a 4 ***destaques***",
   "elementos": ["elemento na posição 1", "elemento na posição 2", "elemento na posição 3"],
   "explicacao_corpo1": "corpo 1 da explicação",
   "explicacao_corpo2": "corpo 2 da explicação"

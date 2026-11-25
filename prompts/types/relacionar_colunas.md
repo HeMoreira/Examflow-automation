@@ -11,6 +11,7 @@ Regras
 - Todos os pares pertencem ao mesmo tema e têm complexidade semelhante. Conceitos vizinhos forçam a leitura completa de cada definição.
 - Nome: curto (propriedade, valor, termo ou sintaxe).
 - Conceito: 1 a 2 frases, específico a ponto de servir a um único nome, com extensão comparável aos demais. Enumerações que abordam usos específicos dentro do conceito são aceitáveis, mas apenas quando o mesmo puder ser feito para todos os conceitos e estiver alinhado ao foco da questão, não sendo recomendado se a questão aborda conteúdo de reconhecimento. Não force a mesma estrutura em todos; variar a sintaxe é recomendado.
+- Uniformidade: dentro de cada coluna, todos os itens seguem o mesmo formato, extensão e nível de detalhe (ex.: se os conceitos são valores literais, todos são literais curtos, sem que um deles traga explicação. Se todos são conceitos mais aprofundados, devem todos ter extensão semelhante). Antes de finalizar, compare cada item com os demais; o item que divergir do padrão deve ser ajustado a ele.
 - Antes de responder, confirme que nenhum conceito pode ser associado a dois nomes.
 - Um conceito não pode entregar outro par (ex.: citar o nome de outro item ou descrever o oposto exato de outro conceito).
 - Descreva a função ou o comportamento. Evite apenas reescrever o nome com outras palavras.
@@ -21,7 +22,7 @@ Regras
 {
   "tipo": "relacionar_colunas",
   "enunciado_contexto": "primeiro parágrafo do enunciado",
-  "enunciado_instrucao": "segundo parágrafo do enunciado, dizendo o que são os nomes e os conceitos, com 2 a 6 ***destaques***",
+  "enunciado_instrucao": "segundo parágrafo do enunciado, dizendo o que são os nomes e os conceitos, com 1 a 4 ***destaques***",
   "pares": [
     {"nome": "nome do par 1", "conceito": "conceito do par 1"},
     {"nome": "nome do par 2", "conceito": "conceito do par 2"},
