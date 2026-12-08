@@ -6,7 +6,7 @@ Nível: Intermediário
 Observações específicas (opcional):
 - Lista de seções: {{LISTA_SECOES}}
 - Conteúdos que devo ver obrigatoriamente no plano: {{CONTEUDOS_OBRIGATORIOS}}
-- Conteúdos que devem ser tratados como X: {{CONTEUDOS_X}}
+- Conteúdos que devem ser tratados como X (não incluir na prova): {{CONTEUDOS_X}}
 - Seções com mais ou menos ênfase: {{ENFASE}}
 - Outras observações: {{OUTRAS_OBSERVACOES}}
 
@@ -14,7 +14,7 @@ Campos que chegarem como marcador não preenchido (texto entre chaves duplas) de
 
 Se o resumo da cobertura Básica não for fornecido, assuma como Básico o escopo típico de uma primeira etapa: recursos principais, sintaxe essencial, atributos e opções mais comuns, regras simples de validade e contexto geral da matéria.
 
-Se a lista de seções não for fornecida, a IA deve propô-la, ordenada de forma pedagógica, antes de planejar as questões.
+O conteúdo que é definido explicitamente como X deve ser excluído da prova e só é apresentado de forma mais aprofundada se extremamente necessário. A prova de nível intermediário NUNCA deve ser um aprofundamento das questões definidas para exclusão, devendo ser uma prova a parte definida com base nos critérios de uma prova de nível intermediário para aquele conteúdo, sendo que o conteúdo definido como X é apenas intencionalmente removido desse planejamento para dar mais espaço a outros tipos de conteúdo.
 
 2. PAPEL E OBJETIVO
 
@@ -70,7 +70,7 @@ M	Precisa ser memorizado: compreender, reconhecer e aplicar em um projeto comple
 R	Precisa apenas ser reconhecido/familiarizado: o aluno conhece a existência, a finalidade e as possibilidades gerais (por exemplo, os valores de um atributo enumerado, uma família de formatos ou protocolos, tipos menos frequentes), sem memorizar cada item, para consultar depois. Priorize opções simples, comuns, intuitivas e diretamente relacionadas. Evite opções raras ou obscuras só para aumentar a variedade. Mas use exemplos suficientes para representar a amplitude do conteúdo.	Agrupar vários itens em uma mesma questão (ex.: relacionar pares extensos)
 X	Fora do escopo: o que ultrapassa o Intermediário (Seção 3.3). A exclusão é deliberada.	Não aparece na prova. Registrar na lista de exclusões intencionais
 
-Teste de classificação: pergunte se o aluno, num projeto completo e profissional, usaria o conhecimento sem consultar nada, ou se errar nele geraria bug, problema de acessibilidade, desempenho, segurança ou descoberta. Se sim, é M. Se bastar saber que existe, para que serve e onde consultar, é R. Se só aparece em casos especializados ou ultrapassa o nível, é X. Não use R para recursos de uso prático direto e comportamento concreto (estado inicial, atributos comuns, interação por teclado, valores padrão), nem para boas práticas que evitam erro comum ou vulnerabilidade: esses são M, ainda que menos frequentes. Não use X apenas porque um conteúdo é pequeno, pouco prático ou raramente usado: X é para o que ultrapassa o nível. Na dúvida entre X e R, prefira R. Na dúvida entre R e M para recurso de uso simples ou que previne problema de qualidade, prefira M.
+Teste de classificação: pergunte se o aluno, num projeto completo e profissional, usaria o conhecimento sem consultar nada, ou se errar nele geraria bug, problema de acessibilidade, desempenho, segurança ou descoberta. Se sim, é M. Se bastar saber que existe, para que serve e onde consultar, é R. Se só aparece em casos especializados, definido explicitamente como X na entrada ou ultrapassa o nível, é X. Não use R para recursos de uso prático direto e comportamento concreto (estado inicial, atributos comuns, interação por teclado, valores padrão), nem para boas práticas que evitam erro comum ou vulnerabilidade: esses são M, ainda que menos frequentes. Não use X apenas porque um conteúdo é pequeno, pouco prático ou raramente usado: X é para o que ultrapassa o nível. Na dúvida entre X e R, prefira R. Na dúvida entre R e M para recurso de uso simples ou que previne problema de qualidade, prefira M.
 
 Quatro camadas de conhecimento. O inventário deve considerar sempre as quatro:
 Camada de recursos: elementos, comandos, propriedades, funções, sintaxes e conceitos centrais da matéria, incluindo as famílias completas e as menos óbvias.
