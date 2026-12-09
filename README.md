@@ -155,6 +155,7 @@ Todos os comandos aceitam `--config caminho/config.yaml` antes do subcomando, se
 | `review <prova.yaml> <qid> --retry` | Reinicia a questão do zero |
 | `review <prova.yaml> <qid> --skip` | Marca a questão como ignorada |
 | `export <prova.yaml>` | Exporta o estado e as versões finais para JSON |
+| `remove <prova.yaml> --yes` | Remove os dados locais da prova, sem excluir o Google Forms |
 | `login [claude\|chatgpt\|gemini\|all]` | Abre perfis para login |
 | `auth-google` | Autoriza/renova Google Forms e Drive |
 | `doctor [--web] [--live]` | Verifica ambiente, configuração e seletores |
@@ -216,7 +217,7 @@ mkdir -p backups
 cp -a data config.yaml exams prompts .env secrets backups/
 ```
 
-Ajuste o destino e mantenha cópias em outro dispositivo/local seguro. Teste periodicamente se o backup pode ser restaurado.
+Ajuste o destino e mantenha cópias em outro dispositivo/local seguro. Teste periodicamente se o backup pode ser restaurado. Para descartar provas específicas antes do backup, use o comando `remove`.
 
 ### Manter o banco leve
 

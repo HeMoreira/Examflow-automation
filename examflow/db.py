@@ -65,6 +65,17 @@ class DB:
         )
         return int(cur.lastrowid)
 
+    def delete_exam(self, exam_id: int) -> list[int]:
+        """Remove uma prova e seus registros exclusivos, sem tocar em dados globais."""
+        incident_rows = self.q("SELECT id FROM incidents WHERE exam_id=?", (exam_id,))
+        incident_ids = [int(r["id"]) for r in incident_rows]
+        with self.conn:
+            self.conn.execute("DELETE FROM events WHERE exam_id=?", (exam_id,))
+            self.conn.execute("DELETE FROM incidents WHERE exam_id=?", (exam_id,))
+            self.conn.execute("DELETE FROM questions WHERE exam_id=?", (exam_id,))
+            self.conn.execute("DELETE FROM exams WHERE id=?", (exam_id,))
+        return incident_ids
+
     def exam_id_by_slug(self, slug: str) -> int | None:
         row = self.q("SELECT id FROM exams WHERE slug=?", (slug,))
         return int(row[0]["id"]) if row else None

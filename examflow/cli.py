@@ -5,6 +5,7 @@ import argparse
 import importlib
 import json
 import shutil
+import sqlite3
 import sys
 import time
 from pathlib import Path
@@ -134,6 +135,76 @@ def cmd_review(args) -> int:
         return 1
     d.human.resolve(q["incident_id"], action)
     print(f"{args.qid}: {action} registrado. Rode `run` para aplicar.")
+    return 0
+
+
+def _purge_exam_checkpoints(data_dir: Path, exam_id: int) -> int:
+    """Apaga checkpoints LangGraph apenas dos threads pertencentes à prova."""
+    removed = 0
+    targets = (
+        (data_dir / "checkpoints_plan.db", f"plan:{exam_id}", None),
+        (data_dir / "checkpoints_questions.db", None, f"{exam_id}:"),
+    )
+    for path, exact, prefix in targets:
+        if not path.is_file():
+            continue
+        conn = sqlite3.connect(path)
+        try:
+            with conn:
+                tables = [r[0] for r in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+                for table in tables:
+                    columns = {r[1] for r in conn.execute(f'PRAGMA table_info("{table.replace(chr(34), chr(34)*2)}")')}
+                    if "thread_id" not in columns:
+                        continue
+                    quoted = '"' + table.replace('"', '""') + '"'
+                    if exact is not None:
+                        cur = conn.execute(f"DELETE FROM {quoted} WHERE thread_id=?", (exact,))
+                    else:
+                        cur = conn.execute(
+                            f"DELETE FROM {quoted} WHERE substr(thread_id,1,?)=?",
+                            (len(prefix), prefix))
+                    removed += max(cur.rowcount, 0)
+            conn.execute("VACUUM")
+        finally:
+            conn.close()
+    return removed
+
+
+def cmd_remove(args) -> int:
+    """Remove os dados locais de uma prova; nunca chama a API do Google Forms."""
+    cfg = _cfg(args)
+    from .db import DB
+
+    exam = load_exam_file(args.exam)
+    db = DB(cfg.data_dir / "state.db")
+    eid = db.exam_id_by_slug(exam_slug(exam))
+    if eid is None:
+        db.conn.close()
+        print("Esta prova não existe no banco; nada foi removido.")
+        return 0
+    if not args.yes:
+        db.conn.close()
+        print("Operação destrutiva cancelada. Para confirmar, acrescente --yes.")
+        return 1
+
+    slug = exam_slug(exam)
+    incident_ids = [i["id"] for i in db.incidents(open_only=False) if i.get("exam_id") == eid]
+    checkpoint_rows = _purge_exam_checkpoints(cfg.data_dir, eid)
+    for incident_id in incident_ids:
+        shutil.rmtree(cfg.incidents_dir / str(incident_id), ignore_errors=True)
+    exam_dir = cfg.data_dir / slug
+    shutil.rmtree(exam_dir, ignore_errors=True)
+    db.delete_exam(eid)
+    db.conn.execute("VACUUM")
+    db.conn.close()
+    print(f"Prova '{exam['nome']}' removida dos arquivos locais.")
+    print(f"  Registros SQLite: prova, questões, incidentes e eventos associados.")
+    print(f"  Incidentes/artefatos removidos: {len(incident_ids)} diretório(s).")
+    print(f"  Checkpoints LangGraph removidos: {checkpoint_rows} registro(s).")
+    print("  Dados globais (cotas, cache, perfis e outras provas) foram preservados.")
+    print("  O formulário no Google Forms/Drive não foi alterado.")
+    print("Agora você pode executar o mesmo arquivo YAML novamente; o nome será reutilizado.")
     return 0
 
 
@@ -346,6 +417,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--fresh", action="store_true", help="(dry-run) apaga o estado simulado antes")
     add("status", cmd_status, "mostra o andamento", exam=True)
     add("export", cmd_export, "exporta as questões finais em JSON", exam=True)
+    p = sub.add_parser("remove", help="remove os dados locais de uma prova para recomeçar")
+    p.add_argument("exam", help="arquivo da prova (exams/*.yaml)")
+    p.add_argument("--yes", action="store_true", help="confirma a remoção permanente dos dados locais")
+    p.set_defaults(fn=cmd_remove, dry_run=False)
     p = add("review", cmd_review, "decide sobre questões que excederam as revisões", exam=True)
     p.add_argument("qid", nargs="?")
     p.add_argument("--accept", action="store_true")
